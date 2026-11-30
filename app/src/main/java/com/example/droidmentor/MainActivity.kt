@@ -1,6 +1,5 @@
 package com.example.droidmentor
 
-import android.annotation.SuppressLint
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -26,7 +25,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.droidmentor.core.domain.Account
 import com.example.droidmentor.core.domain.Chat
-import com.example.droidmentor.dependecies.SidebarDependecies
 import com.example.droidmentor.ui.screens.About
 import com.example.droidmentor.ui.screens.AllChats
 import com.example.droidmentor.ui.screens.Easter
@@ -36,11 +34,10 @@ import com.example.droidmentor.ui.theme.DroidMentorTheme
 import com.example.droidmentor.ui.viewmodels.SidebarViewModel
 
 class MainActivity : ComponentActivity() {
-    private val sidebarDependencies: SidebarDependecies by lazy {
-        application as SidebarDependecies
+    private val sidebarDependencies: DependenciesContainer by lazy {
+        application as DependenciesContainer
     }
 
-    @SuppressLint("RestrictedApi")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

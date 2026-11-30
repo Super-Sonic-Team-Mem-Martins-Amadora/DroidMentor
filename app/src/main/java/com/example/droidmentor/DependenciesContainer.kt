@@ -1,8 +1,8 @@
-package com.example.droidmentor.dependecies
+package com.example.droidmentor
 
 import com.example.droidmentor.core.repositories.ChatRepository
 
-interface SidebarDependecies {
+interface DependenciesContainer {
 
     val chatRepository: ChatRepository
 }
