@@ -30,6 +30,7 @@ import com.example.droidmentor.ui.components.IconButton
 import com.example.droidmentor.ui.components.PreviewBox
 import com.example.droidmentor.ui.components.headerSize
 import com.example.droidmentor.ui.components.spacing
+import com.example.droidmentor.ui.viewmodels.SettingsViewModel
 
 data class SettingButton(
     val label : String,
@@ -39,6 +40,7 @@ data class SettingButton(
 
 @Composable
 fun Settings(
+    viewModel : SettingsViewModel,
     onBack: () -> Unit = {},
     onEasterEgg: () -> Unit = {},
     onOpenAbout: () -> Unit = {}
@@ -83,16 +85,6 @@ fun Settings(
                     modifier = Modifier.fillMaxWidth()
                 )
             }
-        ),
-        SettingButton(
-            label = "Chat Settings",
-            action = {},
-            content = {}
-        ),
-        SettingButton(
-            label = "Permissions",
-            action = {},
-            content = {}
         ),
         SettingButton(
             label = "API KEYS",
