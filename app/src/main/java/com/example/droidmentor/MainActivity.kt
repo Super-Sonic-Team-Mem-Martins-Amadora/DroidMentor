@@ -1,10 +1,10 @@
 package com.example.droidmentor
 
+import android.annotation.SuppressLint
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
@@ -18,46 +18,44 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.navigation.NavType
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
 import com.example.droidmentor.core.domain.Account
 import com.example.droidmentor.core.domain.Chat
-import com.example.droidmentor.core.domain.Msg
 import com.example.droidmentor.dependecies.SidebarDependecies
 import com.example.droidmentor.ui.screens.About
 import com.example.droidmentor.ui.screens.AllChats
-import com.example.droidmentor.ui.screens.ChatScreen
 import com.example.droidmentor.ui.screens.Easter
 import com.example.droidmentor.ui.screens.Settings
 import com.example.droidmentor.ui.screens.Sidebar
 import com.example.droidmentor.ui.theme.DroidMentorTheme
 import com.example.droidmentor.ui.viewmodels.SidebarViewModel
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import java.time.LocalDateTime
-import kotlin.time.Duration.Companion.milliseconds
 
 class MainActivity : ComponentActivity() {
-    private val sidebarDependecies: SidebarDependecies by lazy {
-        sidebarDependecies
+    private val sidebarDependencies: SidebarDependecies by lazy {
+        application as SidebarDependecies
     }
-    private val sidebarViewModel: SidebarViewModel by viewModels {
-        SidebarViewModel.factory(
-            chatRepository = sidebarDependecies.chatRepository
-        )
-    }
+
+    @SuppressLint("RestrictedApi")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             DroidMentorTheme {
                 val navController = rememberNavController()
+
+                /*
+                FOR TESTING THE NAVSTACK
+                LaunchedEffect(navController) {
+                    navController.currentBackStack.collect { entries ->
+                        val routes = entries.mapNotNull { it.destination.route }
+                        Log.d("NavStack", routes.joinToString(" -> "))
+                    }
+                }*/
 
                 val conversations = remember { mutableStateListOf<Chat>() }
 
@@ -81,7 +79,7 @@ class MainActivity : ComponentActivity() {
                     navController,
                     startDestination = Navigation.NewChat.route,
                     modifier = Modifier.background(MaterialTheme.colorScheme.background),
-                    ) {/*
+                    ) {
                     composable(
                         Navigation.NewChat.route) {
 
@@ -137,7 +135,7 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                         )
-                    }*/
+                    }
                     composable(Navigation.AllChats.route) {
                         AllChats(
                             chatList = conversations,
@@ -177,8 +175,14 @@ class MainActivity : ComponentActivity() {
                             animationSpec = tween(durationMillis = 700)
                         )}) {
 
+                        val vm: SidebarViewModel = viewModel(
+                            factory = SidebarViewModel.factory(
+                                chatRepository = sidebarDependencies.chatRepository
+                            )
+                        )
+
                         Sidebar(
-                            viewModel = sidebarViewModel,
+                            viewModel = vm,
                             onCloseSidebar = {
                                 navController.safePopBackStack()
                             },

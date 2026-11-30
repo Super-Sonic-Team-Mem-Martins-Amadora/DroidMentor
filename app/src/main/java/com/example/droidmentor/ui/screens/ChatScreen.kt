@@ -193,7 +193,7 @@ fun ChatScreen(
                                             letterSpacing = 0.5.sp
                                         ),
                                     )
-                                    /*Text(
+                                    Text(
                                         text = if (!ball) "DroidMentor" else "8Ball",
                                         style = TextStyle(
                                             color = MaterialTheme.colorScheme.primary,
@@ -206,7 +206,7 @@ fun ChatScreen(
                                             lineHeight = 24.sp,
                                             letterSpacing = 0.5.sp
                                         ),
-                                    )*/
+                                    )
                                 }
                             }
                         )
