@@ -6,10 +6,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -27,27 +27,53 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.droidmentor.R
 import com.example.droidmentor.core.domain.Chat
 import com.example.droidmentor.ui.components.ChatList
 import com.example.droidmentor.ui.components.DroidIcon
+import com.example.droidmentor.ui.components.ErrorUI
 import com.example.droidmentor.ui.components.Header
 import com.example.droidmentor.ui.components.IconButton
 import com.example.droidmentor.ui.components.SearchInput
 import com.example.droidmentor.ui.components.headerSize
 import com.example.droidmentor.ui.theme.DroidMentorTheme
+import com.example.droidmentor.ui.viewmodels.AllChatsViewModel
+import com.example.droidmentor.ui.viewmodels.viewmodelstates.AllChatsState
 import java.time.LocalDateTime
 
 @Composable
 fun AllChats(
-    chatList: List<Chat>,
+    viewModel: AllChatsViewModel,
     onOpenSidebar: () -> Unit = {},
     onOpenNewChat: () -> Unit = {},
     onOpenChat: (Int) -> Unit = {}
 ){
+    val currentState = viewModel.state.collectAsStateWithLifecycle().value
 
     val lazyListState = rememberLazyListState()
 
+    when(currentState) {
+        is AllChatsState.Error -> ErrorUI(currentState.error,viewModel::onRetry)
+        else -> AllChatsUI(
+            currentState,
+            lazyListState,
+            onOpenSidebar,
+            onOpenNewChat,
+            onOpenChat
+        )
+
+    }
+
+}
+
+fun AllChatsUI(
+    state: AllChatsState,
+    lazyListState: LazyListState,
+    onOpenSidebar: () -> Unit = {},
+    onOpenNewChat: () -> Unit = {},
+    onOpenChat: (Int) -> Unit = {}
+){
     var filteredList by remember { mutableStateOf(chatList) }
 
     // firstVisibleItemIndex -> first visible item

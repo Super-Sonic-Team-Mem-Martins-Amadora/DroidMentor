@@ -5,6 +5,6 @@ import kotlinx.coroutines.flow.Flow
 
 interface ChatRepositoryInterface {
 
-    fun getChats(nOfChats: Int): Flow<List<Chat>>
+    fun getChats(nOfChats: Int? = null): Flow<List<Chat>>
 
 }

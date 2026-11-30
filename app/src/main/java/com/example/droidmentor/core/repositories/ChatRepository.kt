@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.Flow
 
 class ChatRepository(): ChatRepositoryInterface {
 
-    override fun getChats(nOfChats: Int): Flow<List<Chat>> {
+    override fun getChats(nOfChats: Int?): Flow<List<Chat>> {
         TODO("Not yet implemented")
     }
 }

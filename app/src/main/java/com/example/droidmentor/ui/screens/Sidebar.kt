@@ -17,12 +17,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -37,8 +35,10 @@ import com.example.droidmentor.core.domain.Chat
 import com.example.droidmentor.ui.components.ChatList
 import com.example.droidmentor.ui.components.DroidButton
 import com.example.droidmentor.ui.components.DroidIcon
+import com.example.droidmentor.ui.components.ErrorUI
 import com.example.droidmentor.ui.components.Header
 import com.example.droidmentor.ui.components.IconButton
+import com.example.droidmentor.ui.components.LoadingUI
 import com.example.droidmentor.ui.components.headerSize
 import com.example.droidmentor.ui.theme.DroidMentorTheme
 import com.example.droidmentor.ui.viewmodels.SidebarViewModel
@@ -59,9 +59,9 @@ fun Sidebar(
     val lazyListState = rememberLazyListState()
 
     when(currentState) {
-        is SidebarState.Loading -> LoadingUI()
-        is SidebarState.Content -> ContentUI(
-            currentState.chatList,
+        is SidebarState.Error -> ErrorUI(currentState.error,viewModel::onRetry)
+        else -> SidebarUI(
+            currentState,
             lazyListState,
             onCloseSidebar,
             onOpenNewChat,
@@ -69,70 +69,14 @@ fun Sidebar(
             onOpenAllChats,
             onOpenChat
         )
-        is SidebarState.Error -> ErrorUI(currentState.error,viewModel::onRetry)
+
     }
 
 }
 
 @Composable
-fun LoadingUI(
-    modifier: Modifier = Modifier
-){
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background
-    ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = modifier
-                .fillMaxSize()
-
-        ) {
-            CircularProgressIndicator(
-                color = MaterialTheme.colorScheme.onPrimary
-            )
-        }
-    }
-
-}
-
-@Composable
-fun ErrorUI(
-    error: Throwable,
-    onRetry: () -> Unit,
-    modifier: Modifier = Modifier
-){
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background
-    ) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = modifier
-                .fillMaxSize()
-                .padding(20.dp)
-        ) {
-            Text(
-                text = "Something went wrong",
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            Text(
-                text = error.message ?: "Unknown error",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onPrimary,
-            )
-            DroidButton(
-                label = "Retry",
-                onClick = onRetry
-            )
-        }
-    }
-}
-
-@Composable
-fun ContentUI(
-    chatList: List<Chat>,
+fun SidebarUI(
+    state: SidebarState,
     lazyListState: LazyListState,
     onCloseSidebar: () -> Unit = {},
     onOpenNewChat: () -> Unit = {},
@@ -171,7 +115,9 @@ fun ContentUI(
 
     Scaffold(
         topBar = header,
-        modifier = Modifier.fillMaxSize().imePadding()
+        modifier = Modifier
+            .fillMaxSize()
+            .imePadding()
     ) { innerPadding ->
         Column(
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -211,17 +157,26 @@ fun ContentUI(
                     .fillMaxWidth()
                     .weight(1f)
             ) {
-                ChatList(
-                    chatList = chatList,
-                    lazyListState = lazyListState,
-                    modifier = Modifier.fillMaxSize(),
-                    topFade = true,
-                    bottom = {
-                        Spacer(modifier = Modifier.size(80.dp)
+                when(state) {
+                    is SidebarState.Content -> {
+                        ChatList(
+                            chatList = state.chatList,
+                            lazyListState = lazyListState,
+                            modifier = Modifier.fillMaxSize(),
+                            topFade = true,
+                            bottom = {
+                                Spacer(modifier = Modifier.size(80.dp)
+                                )
+                            },
+                            onOpenChat = onOpenChat
                         )
-                    },
-                    onOpenChat = onOpenChat
-                )
+
+                    }
+                    is SidebarState.Loading -> {
+                        LoadingUI()
+                    }
+                    is SidebarState.Error -> Unit
+                }
                 Box(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
@@ -308,9 +263,10 @@ fun ContentPreview(){
             i++
         }
     }
+
     DroidMentorTheme(darkTheme = true) {
-        ContentUI(
-            chats,
+        SidebarUI(
+            SidebarState.Content(chats),
             rememberLazyListState()
         )
     }
@@ -321,7 +277,10 @@ fun ContentPreview(){
 fun LoadingPreview(){
 
     DroidMentorTheme(darkTheme = true) {
-        LoadingUI()
+        SidebarUI(
+            SidebarState.Loading,
+            rememberLazyListState()
+        )
     }
 }
 
