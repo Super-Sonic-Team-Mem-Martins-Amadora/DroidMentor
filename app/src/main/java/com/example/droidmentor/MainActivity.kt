@@ -25,16 +25,18 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.droidmentor.core.domain.Account
 import com.example.droidmentor.core.domain.Chat
+import com.example.droidmentor.core.repositories.SettingsRepository
 import com.example.droidmentor.ui.screens.About
 import com.example.droidmentor.ui.screens.AllChats
 import com.example.droidmentor.ui.screens.Easter
 import com.example.droidmentor.ui.screens.Settings
 import com.example.droidmentor.ui.screens.Sidebar
 import com.example.droidmentor.ui.theme.DroidMentorTheme
+import com.example.droidmentor.ui.viewmodels.SettingsViewModel
 import com.example.droidmentor.ui.viewmodels.SidebarViewModel
 
 class MainActivity : ComponentActivity() {
-    private val sidebarDependencies: DependenciesContainer by lazy {
+    private val dependencies: DependenciesContainer by lazy {
         application as DependenciesContainer
     }
 
@@ -174,7 +176,7 @@ class MainActivity : ComponentActivity() {
 
                         val vm: SidebarViewModel = viewModel(
                             factory = SidebarViewModel.factory(
-                                chatRepository = sidebarDependencies.chatRepository
+                                chatRepository = dependencies.chatRepository
                             )
                         )
 
@@ -230,7 +232,13 @@ class MainActivity : ComponentActivity() {
                                 animationSpec = tween(700)
                             )
                         }) {
+
                         Settings(
+                            viewModel = viewModel(
+                                factory = SettingsViewModel.factory(
+                                    settingsRepository = dependencies.settingsRepository
+                                )
+                            ),
                             onBack = {
                                 navController.safePopBackStack()
                             },
