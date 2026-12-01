@@ -3,25 +3,61 @@ package com.example.droidmentor.ui.viewmodels
 import android.content.ClipData
 import android.content.ClipboardManager
 import androidx.compose.runtime.mutableStateOf
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.droidmentor.core.domain.Account
 import com.example.droidmentor.core.domain.Chat
 import com.example.droidmentor.core.domain.Msg
+import com.example.droidmentor.core.repositories.ChatRepository
 import com.example.droidmentor.ui.viewmodels.viewmodelstates.ChatScreenState
+import com.example.droidmentor.ui.viewmodels.viewmodelstates.SidebarState
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
-class ChatViewModel(val clipboard: ClipboardManager) : ViewModel() {
+class ChatViewModel(
+    private val chatRepository: ChatRepository,
+    private val clipboard: ClipboardManager,
+    private val savedStateHandle: SavedStateHandle,
+) : ViewModel() {
+
+    val chatId: String? = savedStateHandle["chatId"]
 
     var ball = false
     var click = 0
+
+    private enum class Trigger { Start, Retry }
+
+    private val triggers = MutableSharedFlow<Trigger>(extraBufferCapacity = 1)
+
+    val state: StateFlow<ChatScreenState> = triggers
+        .onStart { emit(Trigger.Start) }
+        .flatMapLatest { trigger ->
+            chatRepository.getChat(chatId)
+                .map<List<Chat>, SidebarState> { SidebarState.Content(it) }
+
+                .onStart { if (trigger == Trigger.Retry) emit(SidebarState.Loading) }
+                .catch { emit(SidebarState.Error(it))  }
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = SidebarState.Loading
+        )
 
     /*val state: StateFlow<ChatScreenState> = regionState()
     val state: MutableStateFlow<>*/
@@ -64,6 +100,10 @@ class ChatViewModel(val clipboard: ClipboardManager) : ViewModel() {
         click = 0
     }
 
+    fun onRetry() {
+        triggers.tryEmit(Trigger.Retry)
+    }
+
     private fun eightBall(msg: String, chat: Chat) {
         chat.messages.add(
             Msg(msg, Account("sonic", "Sonic", true))
@@ -78,12 +118,12 @@ class ChatViewModel(val clipboard: ClipboardManager) : ViewModel() {
     companion object {
 
         fun factory(
+            chatRepository: ChatRepository,
             clipboard: ClipboardManager,
-
         ): ViewModelProvider.Factory =
             viewModelFactory {
                 initializer {
-                    ChatViewModel(clipboard)
+                    ChatViewModel(chatRepository, clipboard, createSavedStateHandle())
                 }
             }
     }

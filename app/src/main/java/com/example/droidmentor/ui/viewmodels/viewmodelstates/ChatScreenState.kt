@@ -5,12 +5,13 @@ import kotlinx.coroutines.flow.StateFlow
 
 sealed class ChatScreenState {
 
-    data object Loading : ChatScreenState()
+    data object NewChat : ChatScreenState()
 
-    data class Chatting(
-        val conversation: List<Chat>,
-        val chattingState: StateFlow<ChattingState>
-    ) : ChatScreenState()
+    data object LoadingChat : ChatScreenState()
+
+    data object Chatting : ChatScreenState()
+
+    data object Waiting : ChatScreenState()
 
     data class Error(
         val error: Throwable

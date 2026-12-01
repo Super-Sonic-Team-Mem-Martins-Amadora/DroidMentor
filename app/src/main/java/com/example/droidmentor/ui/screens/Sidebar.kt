@@ -3,7 +3,7 @@ package com.example.droidmentor.ui.screens
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.droidmentor.ui.components.Error
+import com.example.droidmentor.ui.components.ErrorScreen
 import com.example.droidmentor.ui.screens.screensview.SidebarScreenView
 import com.example.droidmentor.ui.viewmodels.SidebarViewModel
 import com.example.droidmentor.ui.viewmodels.viewmodelstates.SidebarState
@@ -22,7 +22,7 @@ fun Sidebar(
     val lazyListState = rememberLazyListState()
 
     when(currentState) {
-        is SidebarState.Error -> Error(currentState.error,viewModel::onRetry)
+        is SidebarState.Error -> ErrorScreen(currentState.error,viewModel::onRetry)
         else -> SidebarScreenView(
             currentState,
             lazyListState,

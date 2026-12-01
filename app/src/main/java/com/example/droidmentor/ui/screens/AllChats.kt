@@ -3,7 +3,7 @@ package com.example.droidmentor.ui.screens
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.droidmentor.ui.components.Error
+import com.example.droidmentor.ui.components.ErrorScreen
 import com.example.droidmentor.ui.screens.screensview.AllChatsScreenView
 import com.example.droidmentor.ui.viewmodels.AllChatsViewModel
 import com.example.droidmentor.ui.viewmodels.viewmodelstates.AllChatsState
@@ -20,7 +20,7 @@ fun AllChats(
     val lazyListState = rememberLazyListState()
 
     when(currentState) {
-        is AllChatsState.Error -> Error(currentState.error,viewModel::onRetry)
+        is AllChatsState.Error -> ErrorScreen(currentState.error,viewModel::onRetry)
         else -> AllChatsScreenView(
             currentState,
             lazyListState,

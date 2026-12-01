@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 import com.example.droidmentor.ui.theme.DroidMentorTheme
 
 @Composable
-fun Error(
+fun ErrorScreen(
     error: Throwable,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier
@@ -53,7 +53,7 @@ fun Error(
 fun ErrorPreview(){
 
     DroidMentorTheme(darkTheme = true) {
-        Error(
+        ErrorScreen(
             error = Throwable(),
             onRetry = {}
         )

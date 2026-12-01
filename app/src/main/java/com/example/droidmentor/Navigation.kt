@@ -1,8 +1,8 @@
 package com.example.droidmentor
 
 sealed class Navigation(val route: String) {
-    data object Chat : Navigation("chat/{chatIndex}") {
-        fun createRoute(chatIndex: Int): String = "chat/${chatIndex}"
+    data object Chat : Navigation("chat/{chatId}") {
+        fun createRoute(chatId: String): String = "chat/${chatId}"
     }
     data object NewChat : Navigation("newChat")
     data object AllChats : Navigation("allChats")

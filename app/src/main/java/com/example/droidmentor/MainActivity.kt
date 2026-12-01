@@ -1,5 +1,6 @@
 package com.example.droidmentor
 
+import android.content.ClipboardManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -13,28 +14,30 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.core.content.getSystemService
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.droidmentor.core.domain.Account
+import androidx.navigation.navArgument
 import com.example.droidmentor.core.domain.Chat
 import com.example.droidmentor.core.repositories.SettingsRepository
 import com.example.droidmentor.ui.screens.About
 import com.example.droidmentor.ui.screens.AllChats
+import com.example.droidmentor.ui.screens.ChatScreen
 import com.example.droidmentor.ui.screens.Easter
 import com.example.droidmentor.ui.screens.Settings
 import com.example.droidmentor.ui.screens.Sidebar
 import com.example.droidmentor.ui.theme.DroidMentorTheme
 import com.example.droidmentor.ui.viewmodels.AllChatsViewModel
 import com.example.droidmentor.ui.viewmodels.SettingsViewModel
+import com.example.droidmentor.ui.viewmodels.ChatViewModel
 import com.example.droidmentor.ui.viewmodels.SidebarViewModel
+
 
 class MainActivity : ComponentActivity() {
     private val dependencies: DependenciesContainer by lazy {
@@ -59,22 +62,6 @@ class MainActivity : ComponentActivity() {
 
                 val conversations = remember { mutableStateListOf<Chat>() }
 
-                val ai = Account(
-                    "ai",
-                    "AI",
-                    false,
-                )
-
-                val user = Account(
-                    "man",
-                    "Human Man",
-                    true
-                )
-
-                val aiMSG = listOf("Reply hazy try again.", "Ask again later.", "Better not tell you now.", "Cannot predict now.", "Go for it!", "You will have to wait.", "Ask again later.", "Concentrate and ask again.", "Never going to happen!", "The odds of that happening are pretty slim.", "My reply is no.", "My sources say no.", "Very doubtful.", "No.", "I have no response for that question...", "Why would I tell you?", "Forget about it.", "Don't bet on it.", "Who knows?", "Without a doubt.", "You may rely on it.", "Outlook good.", "Probably.", "Most likely.", "This is not the Bot you're looking for ༼ﾉ۞⌂۞༽ﾉ", "There's a pretty good chance.", "No, don't even think about.", "Yes, in due time.", "It is certain.", "Signs point to yes.", "Yes definitely.", "As I see it, yes.", "Yes.", "Signs point to yes.")
-
-                var draft by remember { mutableStateOf(Chat()) }
-
                 NavHost(
                     navController,
                     startDestination = Navigation.NewChat.route,
@@ -82,56 +69,38 @@ class MainActivity : ComponentActivity() {
                     ) {
                     composable(
                         Navigation.NewChat.route) {
-
-                        val scope = rememberCoroutineScope()
-
+                        val vm: ChatViewModel = viewModel(
+                            factory = ChatViewModel.factory(
+                                chatRepository = dependencies.chatRepository,
+                                clipboard = dependencies.clipboardManager
+                            )
+                        )
                         ChatScreen(
-                            conversation = draft,
+                            viewModel = vm,
                             onOpenSidebar = {
                                 navController.navigate(Navigation.Sidebar.route) {
                                     launchSingleTop = true
-                                }
-                            },
-                            onSend = {
-                                val chat = draft
-                                if (conversations.none { c -> c === chat }) {
-                                    conversations.add(chat)
-                                    chat.title = it
-                                }
-                                chat.lastDateModified = LocalDateTime.now()
-                                chat.messages.add(
-                                    Msg(it, user)
-                                )
-                                scope.launch {
-                                    delay(1500.milliseconds)
-                                    chat.messages.add(Msg(aiMSG.random(), ai))
                                 }
                             }
                         )
                     }
                     composable(Navigation.Chat.route, arguments = listOf(
-                        navArgument("chatIndex") {
-                            type = NavType.IntType
+                        navArgument("chatId") {
+                            type = NavType.StringType
                         }
                     )) { backStackEntry ->
-                        val index = backStackEntry.arguments?.getInt("chatIndex") ?: return@composable
-                        val chat = conversations.getOrNull(index) ?: return@composable
-                        val scope = rememberCoroutineScope()
+                        val index = backStackEntry.arguments?.getString("chatId") ?: return@composable
+                        val vm: ChatViewModel = viewModel(
+                            factory = ChatViewModel.factory(
+                                chatRepository = dependencies.chatRepository,
+                                clipboard = dependencies.clipboardManager
+                            )
+                        )
                         ChatScreen(
-                            conversation = chat,
+                            viewModel = vm,
                             onOpenSidebar = {
                                 navController.navigate(Navigation.Sidebar.route) {
                                     launchSingleTop = true
-                                }
-                            },
-                            onSend = {
-                                chat.messages.add(
-                                    Msg(it, user)
-                                )
-                                chat.lastDateModified = LocalDateTime.now()
-                                scope.launch {
-                                    delay(1500.milliseconds)
-                                    chat.messages.add(Msg(aiMSG.random(), ai))
                                 }
                             }
                         )
@@ -153,7 +122,6 @@ class MainActivity : ComponentActivity() {
                                 }
                             },
                             onOpenNewChat = {
-                                draft = Chat()
                                 navController.navigate(Navigation.NewChat.route) {
                                     popUpTo(Navigation.Chat.route) {
                                         inclusive = true
@@ -193,7 +161,6 @@ class MainActivity : ComponentActivity() {
                                 navController.safePopBackStack()
                             },
                             onOpenNewChat = {
-                                draft = Chat()
                                 navController.navigate(Navigation.NewChat.route) {
                                     popUpTo(Navigation.Chat.route) {
                                         inclusive = true

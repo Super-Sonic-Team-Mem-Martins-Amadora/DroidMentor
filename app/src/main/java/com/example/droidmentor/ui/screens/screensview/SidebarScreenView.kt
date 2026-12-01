@@ -36,7 +36,7 @@ import com.example.droidmentor.ui.components.DroidButton
 import com.example.droidmentor.ui.components.DroidIcon
 import com.example.droidmentor.ui.components.Header
 import com.example.droidmentor.ui.components.IconButton
-import com.example.droidmentor.ui.components.LoadingUI
+import com.example.droidmentor.ui.components.LoadingScreen
 import com.example.droidmentor.ui.components.headerSize
 import com.example.droidmentor.ui.theme.DroidMentorTheme
 import com.example.droidmentor.ui.viewmodels.viewmodelstates.SidebarState
@@ -142,7 +142,7 @@ fun SidebarScreenView(
 
                     }
                     is SidebarState.Loading -> {
-                        LoadingUI()
+                        LoadingScreen()
                     }
                     is SidebarState.Error -> Unit
                 }
