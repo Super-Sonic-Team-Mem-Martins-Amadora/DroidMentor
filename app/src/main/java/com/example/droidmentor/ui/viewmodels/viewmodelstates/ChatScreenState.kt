@@ -1,8 +1,5 @@
 package com.example.droidmentor.ui.viewmodels.viewmodelstates
 
-import com.example.droidmentor.core.domain.Chat
-import kotlinx.coroutines.flow.StateFlow
-
 sealed class ChatScreenState {
 
     data object NewChat : ChatScreenState()

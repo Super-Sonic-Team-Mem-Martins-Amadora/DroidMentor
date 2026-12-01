@@ -1,6 +1,6 @@
-package com.example.droidmentor.core.repositories
+package com.example.droidmentor.dependecies.repositories
 
-import com.example.droidmentor.core.repositories.interfaces.SettingsRepositoryInterface
+import com.example.core.repositoriesinterfaces.SettingsRepositoryInterface
 
 class SettingsRepository : SettingsRepositoryInterface {
 

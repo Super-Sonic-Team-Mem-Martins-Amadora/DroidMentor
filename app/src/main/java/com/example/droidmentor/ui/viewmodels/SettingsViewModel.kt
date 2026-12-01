@@ -5,7 +5,6 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.example.droidmentor.core.repositories.ChatRepository
 import com.example.droidmentor.core.repositories.SettingsRepository
 import com.example.droidmentor.ui.viewmodels.viewmodelstates.SettingsState
 import kotlinx.coroutines.ExperimentalCoroutinesApi

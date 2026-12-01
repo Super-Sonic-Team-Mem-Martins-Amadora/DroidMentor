@@ -1,4 +1,4 @@
-package com.example.droidmentor.core.repositories.interfaces
+package com.example.core.repositoriesinterfaces
 
 interface SettingsRepositoryInterface {
     fun checkAPIKey(apiKey: String): Boolean

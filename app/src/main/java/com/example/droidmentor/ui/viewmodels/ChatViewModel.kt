@@ -2,7 +2,6 @@ package com.example.droidmentor.ui.viewmodels
 
 import android.content.ClipData
 import android.content.ClipboardManager
-import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -10,7 +9,6 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.example.droidmentor.core.domain.Account
 import com.example.droidmentor.core.domain.Chat
 import com.example.droidmentor.core.domain.Msg
 import com.example.droidmentor.core.repositories.ChatRepository
@@ -18,7 +16,6 @@ import com.example.droidmentor.ui.viewmodels.viewmodelstates.ChatScreenState
 import com.example.droidmentor.ui.viewmodels.viewmodelstates.SidebarState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
