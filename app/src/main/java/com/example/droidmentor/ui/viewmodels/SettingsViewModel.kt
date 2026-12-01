@@ -18,11 +18,11 @@ import kotlin.time.Duration.Companion.milliseconds
 class SettingsViewModel(
     val settingsRepository: SettingsRepository
 ) : ViewModel() {
-    private val state = MutableStateFlow<SettingsState>(SettingsState.Content)
+    val state = MutableStateFlow<SettingsState>(SettingsState.Content)
 
-    suspend fun sendAPIKey(apikey: String) {
+    fun sendAPIKey(apikey: String) {
         try {
-            state.emit(SettingsState.Loading)
+            state.tryEmit(SettingsState.Loading)
             viewModelScope.launch {
                 if (settingsRepository.checkAPIKey(apikey)) {
                     settingsRepository.setAPIKey(apikey)
@@ -36,7 +36,7 @@ class SettingsViewModel(
             }
         }
         catch (ex: Exception){
-            state.emit(SettingsState.Error(ex))
+            state.tryEmit(SettingsState.Error(ex))
         }
     }
 
