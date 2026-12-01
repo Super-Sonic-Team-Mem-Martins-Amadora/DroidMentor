@@ -1,4 +1,4 @@
-package com.example.core.domain
+package com.example.droidmentor.core.domain
 
 data class Msg(
     // UNIQUE

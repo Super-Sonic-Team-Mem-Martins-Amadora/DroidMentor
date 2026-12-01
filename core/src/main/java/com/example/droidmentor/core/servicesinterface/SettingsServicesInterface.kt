@@ -1,4 +1,4 @@
-package com.example.core.servicesinterface
+package com.example.droidmentor.core.servicesinterface
 
 interface SettingsServicesInterface {
     fun checkAPIKey(apiKey : String) : Boolean

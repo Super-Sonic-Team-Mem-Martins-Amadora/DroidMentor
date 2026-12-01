@@ -1,6 +1,6 @@
 package com.example.droidmentor.dependecies.repositories
 
-import com.example.core.repositoriesinterfaces.SettingsRepositoryInterface
+import com.example.droidmentor.core.repositoriesinterfaces.SettingsRepositoryInterface
 
 class SettingsRepository : SettingsRepositoryInterface {
     override fun setAPIKey(apiKey: String) {

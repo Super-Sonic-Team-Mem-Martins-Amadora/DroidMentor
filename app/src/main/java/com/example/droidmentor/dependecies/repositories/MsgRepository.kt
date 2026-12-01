@@ -1,7 +1,7 @@
 package com.example.droidmentor.dependecies.repositories
 
-import com.example.core.domain.Msg
-import com.example.core.repositoriesinterfaces.MsgRepositoryInterface
+import com.example.droidmentor.core.domain.Msg
+import com.example.droidmentor.core.repositoriesinterfaces.MsgRepositoryInterface
 import kotlinx.coroutines.flow.Flow
 
 class MsgRepository(): MsgRepositoryInterface {
@@ -9,11 +9,11 @@ class MsgRepository(): MsgRepositoryInterface {
         TODO("Not yet implemented")
     }
 
-    override fun addMsg(msg: Msg) {
+    override suspend fun addMsg(msg: Msg) {
         TODO("Not yet implemented")
     }
 
-    override fun deleteMsgs(msgIds: List<String>) {
+    override suspend fun deleteMsgs(msgIds: List<String>) {
         TODO("Not yet implemented")
     }
 }

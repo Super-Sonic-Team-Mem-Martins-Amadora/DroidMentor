@@ -1,4 +1,4 @@
-package com.example.core.domain
+package com.example.droidmentor.core.domain
 
 import java.time.LocalDateTime
 
