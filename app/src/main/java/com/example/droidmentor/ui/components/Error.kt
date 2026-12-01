@@ -10,10 +10,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.droidmentor.ui.theme.DroidMentorTheme
 
 @Composable
-fun ErrorUI(
+fun Error(
     error: Throwable,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier
@@ -43,5 +45,17 @@ fun ErrorUI(
                 onClick = onRetry
             )
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun ErrorPreview(){
+
+    DroidMentorTheme(darkTheme = true) {
+        Error(
+            error = Throwable(),
+            onRetry = {}
+        )
     }
 }

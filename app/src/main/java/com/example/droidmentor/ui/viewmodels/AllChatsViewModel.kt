@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class AllChatsViewModel(
     private val chatRepository: ChatRepository
 ): ViewModel() {
@@ -26,7 +27,6 @@ class AllChatsViewModel(
 
     private val triggers = MutableSharedFlow<Trigger>(extraBufferCapacity = 1)
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     val state: StateFlow<AllChatsState> = triggers
         .onStart { emit(Trigger.Start) }
         .flatMapLatest { trigger ->

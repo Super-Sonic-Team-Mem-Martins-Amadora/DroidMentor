@@ -32,6 +32,7 @@ import com.example.droidmentor.ui.screens.Easter
 import com.example.droidmentor.ui.screens.Settings
 import com.example.droidmentor.ui.screens.Sidebar
 import com.example.droidmentor.ui.theme.DroidMentorTheme
+import com.example.droidmentor.ui.viewmodels.AllChatsViewModel
 import com.example.droidmentor.ui.viewmodels.SettingsViewModel
 import com.example.droidmentor.ui.viewmodels.SidebarViewModel
 
@@ -136,8 +137,14 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                     composable(Navigation.AllChats.route) {
+                        val vm: AllChatsViewModel = viewModel(
+                            factory = AllChatsViewModel.factory(
+                                chatRepository = dependencies.chatRepository
+                            )
+                        )
+
                         AllChats(
-                            chatList = conversations,
+                            viewModel = vm,
                             onOpenSidebar = {
                                 navController.navigate(Navigation.Sidebar.route) {
                                     popUpTo(Navigation.AllChats.route) {
