@@ -1,8 +1,9 @@
 package com.example.droidmentor.dependecies.services
 
-import com.example.droidmentor.dependecies.repositories.SettingsRepository
+import com.example.core.servicesinterface.SettingsServicesInterface
 
-class SettingsService(
-    private val settingsRepository: SettingsRepository
-) {
+class SettingsService : SettingsServicesInterface {
+    override fun checkAPIKey(apiKey : String) : Boolean {
+        TODO()
+    }
 }

@@ -5,17 +5,17 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.example.droidmentor.core.repositories.SettingsRepository
+import com.example.droidmentor.dependecies.repositories.SettingsRepository
+import com.example.droidmentor.dependecies.services.SettingsService
 import com.example.droidmentor.ui.viewmodels.viewmodelstates.SettingsState
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class SettingsViewModel(
-    val settingsRepository: SettingsRepository
+    val settingsRepository: SettingsRepository,
+    val settingsService: SettingsService
 ) : ViewModel() {
     val state = MutableStateFlow<SettingsState>(SettingsState.Content)
 
@@ -23,7 +23,7 @@ class SettingsViewModel(
         try {
             state.tryEmit(SettingsState.Loading)
             viewModelScope.launch {
-                if (settingsRepository.checkAPIKey(apikey)) {
+                if (settingsService.checkAPIKey(apikey)) {
                     settingsRepository.setAPIKey(apikey)
                     state.emit(SettingsState.Content)
                 }
@@ -46,11 +46,12 @@ class SettingsViewModel(
 
     companion object {
         fun factory (
-            settingsRepository: SettingsRepository
+            settingsRepository: SettingsRepository,
+            settingsService: SettingsService
         ): ViewModelProvider.Factory =
             viewModelFactory {
                 initializer {
-                    SettingsViewModel(settingsRepository)
+                    SettingsViewModel(settingsRepository, settingsService)
                 }
             }
     }
