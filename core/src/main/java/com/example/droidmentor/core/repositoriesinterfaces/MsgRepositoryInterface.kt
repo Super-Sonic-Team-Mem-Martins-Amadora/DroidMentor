@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.Flow
 
 interface MsgRepositoryInterface {
 
-    fun getMsgs(): Flow<List<Msg>>
+    fun getMsgs(chatId: String): Flow<List<Msg>>
 
     suspend fun addMsg(msg: Msg)
 
