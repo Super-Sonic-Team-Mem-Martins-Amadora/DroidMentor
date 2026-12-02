@@ -5,7 +5,7 @@ import com.example.droidmentor.core.repositoriesinterfaces.MsgRepositoryInterfac
 import kotlinx.coroutines.flow.Flow
 
 class MsgRepository(): MsgRepositoryInterface {
-    override fun getMsgs(): Flow<List<Msg>> {
+    override fun getMsgs(chatId: String): Flow<List<Msg>> {
         TODO("Not yet implemented")
     }
 

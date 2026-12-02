@@ -6,8 +6,8 @@ import kotlinx.coroutines.flow.Flow
 
 interface MsgDao {
 
-    @Query("SELECT * FROM msg")
-    fun getMsgs(): Flow<List<MsgEntity>>
+    @Query("SELECT * FROM msg WHERE chatId = :chatId")
+    fun getMsgs(chatId: String): Flow<List<MsgEntity>>
 
     @Insert
     suspend fun addMsg(msg: MsgEntity)
