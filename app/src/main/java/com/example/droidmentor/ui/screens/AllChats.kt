@@ -13,7 +13,7 @@ fun AllChats(
     viewModel: AllChatsViewModel,
     onOpenSidebar: () -> Unit = {},
     onOpenNewChat: () -> Unit = {},
-    onOpenChat: (Int) -> Unit = {}
+    onOpenChat: (String) -> Unit = {}
 ){
     val currentState = viewModel.state.collectAsStateWithLifecycle().value
 

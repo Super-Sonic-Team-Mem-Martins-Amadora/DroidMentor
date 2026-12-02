@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -34,7 +34,7 @@ fun ChatList(
     topFade: Boolean = false,
     bottomFade: Boolean = false,
     bottom: (@Composable ()-> Unit)? = null,
-    onOpenChat: (Int) -> Unit = {}
+    onOpenChat: (String) -> Unit = {}
 ){
 
     // Backwards -> Top
@@ -50,11 +50,14 @@ fun ChatList(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier
         ) {
-            itemsIndexed(chatList) { i,chat ->
+            items(
+                items = chatList,
+                key = {it.id}
+            ) { chat ->
                 ChatButton(
                     chatTitle = chat.title,
                     onClick = {
-                        onOpenChat(i)
+                        onOpenChat(chat.id)
                     },
                     icon = {
                         DroidIcon(
@@ -119,7 +122,7 @@ fun ChatListPreviewWithoutTimeStamp(){
         var i = 0
         while (i < 15) {
             add(Chat(
-                messages = mutableListOf(),
+                id = "$i",
                 title = "Chat $i",
                 lastDateModified = LocalDateTime.now()
             ))
@@ -144,7 +147,7 @@ fun ChatListPreviewWithTimeStamp(){
             var i = 0
             while (i < 15) {
                     add(Chat(
-                        messages = mutableListOf(),
+                        id = "$i",
                         title = "Chat $i",
                         lastDateModified = LocalDateTime.now()
                     ))

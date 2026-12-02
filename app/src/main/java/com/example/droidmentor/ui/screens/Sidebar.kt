@@ -15,7 +15,7 @@ fun Sidebar(
     onOpenNewChat: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onOpenAllChats: () -> Unit = {},
-    onOpenChat: (Int) -> Unit = {},
+    onOpenChat: (String) -> Unit = {},
 ){
     val currentState = viewModel.state.collectAsStateWithLifecycle().value
 

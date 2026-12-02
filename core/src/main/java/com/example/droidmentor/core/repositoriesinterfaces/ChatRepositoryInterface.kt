@@ -9,7 +9,7 @@ interface ChatRepositoryInterface {
 
     suspend fun addChat(chat: Chat)
 
-    suspend fun getChat(chatId: String): Chat
+    fun getChat(chatId: String): Flow<Chat>
 
     suspend fun deleteChat(chatId: String)
 

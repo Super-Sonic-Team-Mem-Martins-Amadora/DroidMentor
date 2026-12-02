@@ -51,7 +51,7 @@ fun SidebarScreenView(
     onOpenNewChat: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onOpenAllChats: () -> Unit = {},
-    onOpenChat: (Int) -> Unit = {},
+    onOpenChat: (String) -> Unit = {},
 ){
 
     val header = @Composable {
@@ -225,7 +225,7 @@ fun SidebarContentPreview(){
         var i = 1
         while (i < 11) {
             add(Chat(
-                messages = mutableListOf(),
+                id = "$i",
                 title = "Chat $i Teste",
                 lastDateModified = LocalDateTime.now()
             ))

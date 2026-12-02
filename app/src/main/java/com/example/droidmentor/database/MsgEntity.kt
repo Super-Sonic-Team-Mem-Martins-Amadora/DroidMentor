@@ -1,0 +1,36 @@
+package com.example.droidmentor.database
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+
+@Entity(
+    tableName = "msg",
+    indices = [
+        Index(value = ["chatId"]),
+        Index(value = ["chatId", "order"], unique = true)
+    ],
+    foreignKeys = [
+        ForeignKey(
+            entity = ChatEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["chatId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ]
+)
+data class MsgEntity(
+    @PrimaryKey
+    @ColumnInfo(name = "id")
+    val id: String,
+    @ColumnInfo(name = "chatId")
+    val chatId: String,
+    @ColumnInfo(name = "order")
+    val order: Int,
+    @ColumnInfo(name = "content")
+    val content: String,
+    @ColumnInfo(name = "isUser")
+    val isUser: Boolean
+)

@@ -1,13 +1,14 @@
 package com.example.droidmentor.core.domain
 
 import java.time.LocalDateTime
+import java.util.UUID
 
 data class Chat(
-    // UNIQUE
-    val id: String,
+    val id: String = UUID.randomUUID().toString(),
     val title: String,
     val createdDate: LocalDateTime = LocalDateTime.now(),
     val lastDateModified: LocalDateTime = createdDate,
+    val ball: Boolean
 ){
     init {
         require(createdDate <= lastDateModified) {

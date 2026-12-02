@@ -45,7 +45,7 @@ fun AllChatsScreenView(
     lazyListState: LazyListState,
     onOpenSidebar: () -> Unit = {},
     onOpenNewChat: () -> Unit = {},
-    onOpenChat: (Int) -> Unit = {}
+    onOpenChat: (String) -> Unit = {}
 ){
     when (state) {
         is AllChatsState.Content -> {
@@ -206,7 +206,7 @@ fun AllChatsContentPreview(){
         var i = 0
         while (i < 15) {
             add(Chat(
-                messages = mutableListOf(),
+                id = "$i",
                 title = "Chat $i",
                 lastDateModified = LocalDateTime.now()
             ))

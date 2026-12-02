@@ -1,8 +1,8 @@
 package com.example.droidmentor.dependecies.services
 
-import com.example.droidmentor.dependecies.repositories.AIRepository
+import com.example.droidmentor.dependecies.repositories.GeminiRepository
 
 class AIService(
-    private val aiRepository: AIRepository
+    private val aiRepository: GeminiRepository
 ) {
 }

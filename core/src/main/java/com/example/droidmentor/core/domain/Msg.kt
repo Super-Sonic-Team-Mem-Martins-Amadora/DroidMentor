@@ -1,11 +1,10 @@
 package com.example.droidmentor.core.domain
 
+import java.util.UUID
+
 data class Msg(
-    // UNIQUE
-    val id: String,
-    // UNIQUE
+    val id: String = UUID.randomUUID().toString(),
     val chatId: Int,
-    // UNIQUE
     val order: Int,
     val content: String,
     val isUser: Boolean,

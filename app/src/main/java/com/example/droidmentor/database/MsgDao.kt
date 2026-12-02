@@ -1,0 +1,17 @@
+package com.example.droidmentor.database
+
+import androidx.room.Insert
+import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
+
+interface MsgDao {
+
+    @Query("SELECT * FROM msg")
+    fun getMsgs(): Flow<List<MsgEntity>>
+
+    @Insert
+    suspend fun addMsg(msg: MsgEntity)
+
+    @Query("DELETE FROM msg WHERE id IN (:msgIds)")
+    suspend fun deleteMsgs(msgIds: List<String>)
+}

@@ -14,7 +14,7 @@ class ChatRepository(): ChatRepositoryInterface {
         TODO("Not yet implemented")
     }
 
-    override suspend fun getChat(chatId: String): Chat {
+    override fun getChat(chatId: String): Flow<Chat> {
         TODO("Not yet implemented")
     }
 
