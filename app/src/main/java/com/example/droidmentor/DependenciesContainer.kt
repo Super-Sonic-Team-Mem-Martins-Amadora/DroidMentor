@@ -1,17 +1,20 @@
 package com.example.droidmentor
 
 import android.content.ClipboardManager
-import com.example.droidmentor.dependecies.repositories.ChatRepository
-import com.example.droidmentor.dependecies.repositories.MsgRepository
-import com.example.droidmentor.dependecies.repositories.SettingsRepository
+import com.example.droidmentor.core.repositoriesinterfaces.ChatRepositoryInterface
+import com.example.droidmentor.core.repositoriesinterfaces.MsgRepositoryInterface
+import com.example.droidmentor.core.repositoriesinterfaces.SettingsRepositoryInterface
+import com.example.droidmentor.dependecies.repositories.GeminiRepository
 
 interface DependenciesContainer {
 
-    val chatRepository: ChatRepository
+    val chatRepository: ChatRepositoryInterface
 
-    val settingsRepository: SettingsRepository
+    val settingsRepository: SettingsRepositoryInterface
 
-    val msgRepository: MsgRepository
+    val msgRepository: MsgRepositoryInterface
+
+    val geminiRepository: GeminiRepository
 
     val clipboardManager: ClipboardManager
 }

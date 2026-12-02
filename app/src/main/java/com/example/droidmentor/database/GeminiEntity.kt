@@ -5,6 +5,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.example.droidmentor.core.domain.Gemini
 
 @Entity(
     tableName = "gemini",
@@ -25,4 +26,14 @@ data class GeminiEntity(
     val msgId: String,
     @ColumnInfo(name = "interactionId")
     val interactionId: String
+)
+
+fun GeminiEntity.toGemini(): Gemini = Gemini(
+    msgId = msgId,
+    interactionId = interactionId
+)
+
+fun Gemini.toEntity(): GeminiEntity = GeminiEntity(
+    msgId = msgId,
+    interactionId = interactionId
 )

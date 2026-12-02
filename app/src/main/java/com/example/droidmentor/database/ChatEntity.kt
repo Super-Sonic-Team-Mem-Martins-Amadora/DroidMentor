@@ -3,6 +3,7 @@ package com.example.droidmentor.database
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.example.droidmentor.core.domain.Chat
 import java.time.LocalDateTime
 
 @Entity(
@@ -17,5 +18,23 @@ data class ChatEntity (
     @ColumnInfo(name = "createdDate")
     val createdDate: LocalDateTime,
     @ColumnInfo(name = "lastDateModified")
-    val lastDateModified: LocalDateTime
+    val lastDateModified: LocalDateTime,
+    @ColumnInfo(name = "ball")
+    val ball: Boolean
+)
+
+fun ChatEntity.toChat(): Chat = Chat(
+    id = id,
+    title = title,
+    createdDate = createdDate,
+    lastDateModified = lastDateModified,
+    ball = ball
+)
+
+fun Chat.toEntity(): ChatEntity = ChatEntity(
+    id = id,
+    title = title,
+    createdDate = createdDate,
+    lastDateModified = lastDateModified,
+    ball = ball
 )

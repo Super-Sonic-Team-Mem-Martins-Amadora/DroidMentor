@@ -5,6 +5,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.example.droidmentor.core.domain.Msg
 
 @Entity(
     tableName = "msg",
@@ -33,4 +34,20 @@ data class MsgEntity(
     val content: String,
     @ColumnInfo(name = "isUser")
     val isUser: Boolean
+)
+
+fun MsgEntity.toMsg(): Msg = Msg(
+    id = id,
+    chatId = chatId,
+    order = order,
+    content = content,
+    isUser = isUser
+)
+
+fun Msg.toEntity(): MsgEntity = MsgEntity(
+    id = id,
+    chatId = chatId,
+    order = order,
+    content = content,
+    isUser = isUser
 )

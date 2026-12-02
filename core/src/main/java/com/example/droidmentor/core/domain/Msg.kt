@@ -4,7 +4,7 @@ import java.util.UUID
 
 data class Msg(
     val id: String = UUID.randomUUID().toString(),
-    val chatId: Int,
+    val chatId: String,
     val order: Int,
     val content: String,
     val isUser: Boolean,
