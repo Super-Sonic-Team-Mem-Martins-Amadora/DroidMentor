@@ -1,9 +1,8 @@
 package com.example.droidmentor.ui.screens
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,72 +21,43 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.toClipEntry
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContentProviderCompat.requireContext
-import androidx.core.content.ContextCompat.getSystemService
+import androidx.compose.ui.unit.sp
 import com.example.droidmentor.R
 import com.example.droidmentor.ui.components.AboutCredits
-import com.example.droidmentor.ui.components.DroidButton
 import com.example.droidmentor.ui.components.DroidIcon
 import com.example.droidmentor.ui.components.Header
 import com.example.droidmentor.ui.components.IconButton
 import com.example.droidmentor.ui.components.PreviewBox
 import com.example.droidmentor.ui.components.headerSize
 
+
 const val version = "1.0"
+
+private data class Contributor(
+    val name: String,
+    val githubUrl: String,
+    @field:DrawableRes val avatar: Int,
+    val avatarDesc: String,
+)
+
+private val contributors = listOf(
+    Contributor("Maximus Delorey", "https://github.com/Baaaahhh", R.drawable.shadow, "Dark and edgy"),
+    Contributor("Manuel Abreu", "https://github.com/Turntap", R.drawable.tails, "yellow caramello"),
+    Contributor("Ricardo Martins", "https://github.com/RicardoAMMartins", R.drawable.sonic, "blue hue"),
+)
+
+private const val REPO_URL =
+    "https://github.com/Super-Sonic-Team-Mem-Martins-Amadora/DroidMentor"
 
 @Composable
 fun About(
     onBack: () -> Unit = {}
 ){
-    data class AboutButton(
-        val label : String,
-        val action : () -> Unit,
-        val avatar : @Composable (() -> Unit)? = null,
-    )
-
-    val aboutOptions = arrayOf(
-        AboutButton(
-            label = "Maximus Delorey",
-            action = {},
-            avatar = {
-                DroidIcon(
-                iconFile = R.drawable.shadow,
-                iconSize = 50.dp,
-                tint = Color.Unspecified,
-                iconDesc = "Chat Bubble"
-            )},
-        ),
-        AboutButton(
-            label = "Manuel Abreu",
-            action = {},
-            avatar = {
-                DroidIcon(
-                    iconFile = R.drawable.tails,
-                    iconSize = 50.dp,
-                    tint = Color.Unspecified,
-                    iconDesc = "Chat Bubble"
-                )
-            },
-
-        ),
-        AboutButton(
-            label = "Ricardo Martins",
-            action = {},
-            avatar = {
-                DroidIcon(
-                    iconFile = R.drawable.sonic,
-                    iconSize = 50.dp,
-                    tint = Color.Unspecified,
-                    iconDesc = "Chat Bubble"
-                )
-            },
-        ),
-    )
+    val uriHandler = LocalUriHandler.current
 
     Scaffold(
         topBar = {
@@ -110,7 +80,7 @@ fun About(
                     icon = {
                         DroidIcon(
                             iconFile = R.drawable.info,
-                            iconDesc = "Settings",
+                            iconDesc = "Info",
                             iconSize = headerSize
                         )
                     },
@@ -158,7 +128,10 @@ fun About(
                     text = "Version $version",
                     color = MaterialTheme.colorScheme.onPrimary,
                     style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier,
+                    fontSize = 20.sp,
+                    modifier = Modifier.clickable{
+                        uriHandler.openUri(REPO_URL)
+                    },
                 )
 
                 Spacer(modifier = Modifier.height(25.dp))
@@ -170,19 +143,27 @@ fun About(
                     modifier = Modifier,
                 )
 
-                aboutOptions.forEach { option ->
+                contributors.forEach { person ->
                     AboutCredits(
-                        label = option.label,
-                        onClick = option.action,
+                        label = person.name,
+                        onClick = { uriHandler.openUri(person.githubUrl) },
                         modifier = Modifier.fillMaxWidth(),
-                        avatar = option.avatar,
+                        avatar = {
+                            DroidIcon(
+                                iconFile = person.avatar,
+                                iconSize = 50.dp,
+                                tint = Color.Unspecified,
+                                iconDesc = person.avatarDesc,
+                            )
+                        },
                         icon = {
                             DroidIcon(
                                 iconFile = R.drawable.github,
                                 iconSize = 35.dp,
-                                tint = Color.Unspecified,
-                                iconDesc = "Chat Bubble"
-                            )}
+                                tint = MaterialTheme.colorScheme.onPrimary,
+                                iconDesc = "GitHub icon",
+                            )
+                        },
                     )
                 }
             }
@@ -193,7 +174,7 @@ fun About(
 @Preview(showBackground = true)
 @Composable
 fun AboutPreview(){
-    PreviewBox(padding = 0.dp, dark = true) {
+    PreviewBox(padding = 0.dp, dark = false) {
         About()
     }
 }
