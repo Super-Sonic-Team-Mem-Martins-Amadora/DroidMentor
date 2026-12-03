@@ -1,5 +1,5 @@
 package com.example.droidmentor.core.servicesinterface
 
-interface SettingsServicesInterface {
+interface AiServicesInterface {
     fun checkAPIKey(apiKey : String) : Boolean
 }

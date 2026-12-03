@@ -4,10 +4,12 @@ import androidx.room.withTransaction
 import com.example.droidmentor.core.domain.Chat
 import com.example.droidmentor.core.repositoriesinterfaces.ChatRepositoryInterface
 import com.example.droidmentor.database.DroidMentorDatabase
-import com.example.droidmentor.database.persisting
+import com.example.droidmentor.database.persistingFlow
+import com.example.droidmentor.database.persistingSuspend
 import com.example.droidmentor.database.toChat
 import com.example.droidmentor.database.toEntity
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 class ChatRepository(
     private val database: DroidMentorDatabase
@@ -15,41 +17,45 @@ class ChatRepository(
 
     private val chatDao = database.chatDao()
 
-    override fun getChats(nOfChats: Int?): Flow<List<Chat>> {
-        TODO("Not yet implemented")
-    }
+    override fun getChats(nOfChats: Int?): Flow<List<Chat>> =
+         chatDao.getChats(nOfChats)
+            .map { list -> list.map { entity -> entity.toChat() }}
+            .persistingFlow("Error while retrieving the chats")
 
-    override suspend fun addChat(chat: Chat) {
-        persisting("Error Adding the Chat ${chat.id}") {
+
+    override suspend fun addChat(chat: Chat) =
+        persistingSuspend("Error Adding the Chat ${chat.id}") {
             chatDao.addChat(chat.toEntity())
         }
-    }
 
-    override fun getChatFlow(chatId: String): Flow<Chat> {
-        TODO("Not yet implemented")
-    }
 
-    override suspend fun getChat(chatId: String): Chat {
-        return persisting("Error Getting the Chat $chatId") {
+    override fun getChatFlow(chatId: String): Flow<Chat> =
+         chatDao.getChatFlow(chatId)
+            .map { entity -> entity.toChat() }
+            .persistingFlow("Error while retrieving the chat $chatId")
+
+
+    override suspend fun getChat(chatId: String): Chat =
+        persistingSuspend("Error Getting the Chat $chatId") {
             chatDao.getChat(chatId).toChat()
         }
-    }
 
-    override suspend fun deleteChat(chatId: String) {
-        persisting("Error Deleting Chat $chatId") {
+
+    override suspend fun deleteChat(chatId: String) =
+        persistingSuspend("Error Deleting Chat $chatId") {
             chatDao.deleteChat(chatId)
         }
-    }
+
 
     override suspend fun changeTitle(
         chatId: String,
         title: String
-    ): Chat {
-        return persisting("Error Changing the title of the Chat $chatId") {
+    ): Chat
+        = persistingSuspend("Error Changing the title of the Chat $chatId") {
             database.withTransaction {
                 chatDao.changeTitle(chatId,title)
                 chatDao.getChat(chatId).toChat()
             }
         }
-    }
+
 }
