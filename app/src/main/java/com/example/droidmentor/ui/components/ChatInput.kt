@@ -50,6 +50,7 @@ import com.example.droidmentor.R
 fun ChatInput(
     modifier: Modifier = Modifier,
     onSend: (String) -> Unit = {},
+    onValueChanged: (String) -> Unit = {},
     placeholder: @Composable (() -> Unit)? = null,
 ) {
     var chatInput by remember { mutableStateOf("") }
@@ -74,6 +75,7 @@ fun ChatInput(
                 value = chatInput,
                 onValueChange = {
                     chatInput = it
+                    onValueChanged(it)
                 },
 
                 textStyle = MaterialTheme.typography.bodyMedium,

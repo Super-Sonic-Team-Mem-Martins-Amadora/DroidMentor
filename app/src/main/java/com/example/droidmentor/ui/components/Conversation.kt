@@ -6,13 +6,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -26,20 +25,16 @@ import java.time.LocalDateTime
 
 @Composable
 fun Conversation(
-    chat: Chat,
+    messages: List<Msg>,
     modifier: Modifier = Modifier,
-    onRefresh: (Int) -> Unit = {},
+    ai: String? = null,
+    author: String? = null,
+    onRefresh: (String) -> Unit = {},
     onCopy: (String) -> Unit = {},
-    canCopy: (Int) -> Boolean = { false },
+    canCopy: (Msg) -> Boolean = { false },
     bottom: (@Composable () -> Unit)? = null,
 ) {
     val lazylistState = rememberLazyListState()
-
-    val messages by remember {
-        derivedStateOf {
-            chat.messages
-        }
-    }
 
     val topAlpha by animateFloatAsState(if (lazylistState.canScrollForward) 1f else 0f, label = "topFade")
     val bottomAlpha by animateFloatAsState(if (lazylistState.canScrollBackward) 1f else 0f, label = "bottomFade")
@@ -53,23 +48,25 @@ fun Conversation(
             item {
                 bottom?.invoke()
             }
-            itemsIndexed(messages.reversed()) { i, msg ->
+            items(
+                items = messages.reversed(),
+                key = { it.id }
+            ) { msg ->
                 Box(
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    val acc = msg.account
                     ChatBubble(
                         msg.content,
-                        acc.isUser,
-                        canCopy(i),
-                        author = acc.displayName,
+                        msg.isUser,
+                        canCopy(msg),
+                        author = if (msg.isUser) author else ai,
                         onRefresh = {
-                            onRefresh(i)
+                            onRefresh(msg.id)
                         },
                         onCopy = {
-                            onCopy(msg.content)
+                            if (!msg.isUser) onCopy(msg.content)
                         },
-                        modifier = Modifier.align(if (acc.isUser) Alignment.CenterEnd else Alignment.CenterStart)
+                        modifier = Modifier.align(if (msg.isUser) Alignment.CenterEnd else Alignment.CenterStart)
                     )
                 }
             }

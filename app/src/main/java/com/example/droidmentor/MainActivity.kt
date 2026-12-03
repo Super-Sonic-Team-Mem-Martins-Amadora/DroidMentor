@@ -57,8 +57,6 @@ class MainActivity : ComponentActivity() {
                     }
                 }*/
 
-                val conversations = remember { mutableStateListOf<Chat>() }
-
                 NavHost(
                     navController,
                     startDestination = Navigation.NewChat.route,
@@ -69,7 +67,8 @@ class MainActivity : ComponentActivity() {
                         val vm: ChatViewModel = viewModel(
                             factory = ChatViewModel.factory(
                                 chatRepository = dependencies.chatRepository,
-                                clipboard = dependencies.clipboardManager
+                                clipboard = dependencies.clipboardManager,
+                                msgRepository = dependencies.msgRepository
                             )
                         )
                         ChatScreen(
@@ -82,15 +81,16 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                     composable(Navigation.Chat.route, arguments = listOf(
-                        navArgument("chatId") {
+                        navArgument(Navigation.CHAT_ID_KEY) {
                             type = NavType.StringType
                         }
                     )) { backStackEntry ->
-                        val index = backStackEntry.arguments?.getString("chatId") ?: return@composable
+                        val index = backStackEntry.arguments?.getString(Navigation.CHAT_ID_KEY) ?: return@composable
                         val vm: ChatViewModel = viewModel(
                             factory = ChatViewModel.factory(
                                 chatRepository = dependencies.chatRepository,
-                                clipboard = dependencies.clipboardManager
+                                clipboard = dependencies.clipboardManager,
+                                msgRepository = dependencies.msgRepository
                             )
                         )
                         ChatScreen(
