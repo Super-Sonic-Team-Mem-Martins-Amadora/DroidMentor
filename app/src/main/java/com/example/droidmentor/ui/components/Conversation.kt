@@ -104,18 +104,6 @@ fun Conversation(
 @Composable
 fun ConversationPreview() {
 
-    val ai = Account(
-        "ai",
-        "AI",
-        false,
-    )
-
-    val user = Account(
-        "man",
-        "Human Man",
-        true
-    )
-
     val messages = listOf(
         "Hello, how are you",
         "I am fine.",
@@ -125,20 +113,18 @@ fun ConversationPreview() {
         "I'm not ChatGPT so I'm unable to assist you but I will see what I can do, try again later."
     )
 
-    val chats = Chat(
-        title = "Example",
-        messages = buildList {
-            messages.forEachIndexed { i, msg ->
-                add(Msg(msg, if (i % 2 == 0) user else ai))
-            }
-        } as MutableList<Msg>,
-        createdDate = LocalDateTime.now(),
-        lastDateModified = LocalDateTime.now()
-    )
-
     PreviewBox {
         Conversation(
-            chats
+            buildList {
+                messages.forEachIndexed { i, msg ->
+                    add(Msg(
+                        order = i + 1,
+                        content = msg,
+                        isUser = (i % 2 == 0),
+                        chatId = "chatId"
+                    ))
+                }
+            } as MutableList<Msg>
         )
     }
 }
@@ -147,18 +133,6 @@ fun ConversationPreview() {
 @Composable
 fun LongConversationPreview() {
 
-    val ai = Account(
-        "ai",
-        "AI",
-        false,
-    )
-
-    val user = Account(
-        "man",
-        "Human Man",
-        true
-    )
-
     val messages = listOf(
         "Hello, how are you",
         "I am fine.",
@@ -168,24 +142,22 @@ fun LongConversationPreview() {
         "I'm not ChatGPT so I'm unable to assist you but I will see what I can do, try again later."
     )
 
-    val chats = Chat(
-        title = "Example",
-        messages = buildList {
-            var i = 0
-            while (i < 5) {
-                messages.forEachIndexed { i, msg ->
-                    add(Msg(msg, if (i % 2 == 0) user else ai))
-                }
-                i++
-            }
-        } as MutableList<Msg>,
-        createdDate = LocalDateTime.now(),
-        lastDateModified = LocalDateTime.now()
-    )
-
     PreviewBox {
         Conversation(
-            chats
+            buildList {
+                var i = 0
+                while (i < 5) {
+                    messages.forEachIndexed { i, msg ->
+                        add(Msg(
+                            order = i + 1,
+                            content = msg,
+                            isUser = (i % 2 == 0),
+                            chatId = "ChatId"
+                        ))
+                    }
+                    i++
+                }
+            } as MutableList<Msg>
         )
     }
 }
