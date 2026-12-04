@@ -1,4 +1,4 @@
-package com.example.droidmentor.ui.screens
+package com.example.droidmentor.ui.screens.screensview
 
 import android.util.Log
 import androidx.compose.animation.core.EaseInOutCubic
@@ -35,7 +35,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.droidmentor.R
 import com.example.droidmentor.core.domain.Chat
 import com.example.droidmentor.core.domain.Msg
@@ -47,22 +46,21 @@ import com.example.droidmentor.ui.components.IconButton
 import com.example.droidmentor.ui.components.LoadingScreen
 import com.example.droidmentor.ui.components.Logo
 import com.example.droidmentor.ui.components.headerSize
+import com.example.droidmentor.ui.theme.DroidMentorTheme
 import com.example.droidmentor.ui.theme.comicSansFamily
 import com.example.droidmentor.ui.viewmodels.viewmodelstates.ChatScreenState
-import com.example.droidmentor.ui.viewmodels.viewmodelstates.ChattingModeState
-import com.example.droidmentor.ui.viewmodels.viewmodelstates.ChattingScreenState
-import java.time.LocalDateTime
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun ChatScreenView(
     state: ChatScreenState,
-    chattingState: ChattingScreenState,
-    ai: String? = null,
-    author: String? = null,
     bClick: () -> Unit = {},
     onSend: (String) -> Unit = {},
     onCopy: (name: String, content: String) -> Unit = {_, _ -> },
     onValueChangedMessage: (String) -> Unit = {},
+    getMessage: () -> String = { "" },
     onRefresh: (String) -> Unit = {},
     onOpenSidebar: () -> Unit = {}
 ) {
@@ -225,6 +223,7 @@ fun ChatScreenView(
                 },
                 onValueChanged = onValueChangedMessage,
                 placeholder = if (state is ChatScreenState.NewChat) inputPlaceholder else null,
+                initialValue = getMessage(),
                 modifier = Modifier
                     .padding(15.dp)
                     .height(90.dp)
@@ -233,11 +232,9 @@ fun ChatScreenView(
         }
     }
 }
-/*
-@Preview
-@Composable
-fun ChatScreenPreview() {
 
+@Suppress("Unused")
+class ChatViewPreviews {
     val messages = listOf(
         "Hello, how are you",
         "I am fine.",
@@ -260,80 +257,141 @@ fun ChatScreenPreview() {
         "I'm unable to assist with that."
     )
 
-    val msgs = remember { mutableStateListOf<Msg>() }
+    fun getPreviewChat() = Chat(
+        title = "Preview Chat",
+        ball = false
+    )
 
-    messages.forEachIndexed { i, msg ->
-        msgs.add(Msg(msg, if (i % 2 == 0) user else ai))
+    val chatBall = Chat(
+        title = "Preview 8Ball Chat",
+        ball = true
+    )
+
+    private val authors = listOf(
+        "Sonic" to 50,
+        "Miles “Tails”" to 30,
+        "Amy" to 10,
+        "Knuckles" to 10
+    )
+
+    private val ais = listOf(
+        "Shadow" to 45,
+        "AI" to 25,
+        "Gemini" to 15,
+        "Claude" to 10,
+        "Vector" to 2,
+        "Blaze" to 2,
+        "Silver" to 1
+    )
+
+    fun <T> getName(id: T, names: List<Pair<String, Int>>): String {
+        val random = Math.floorMod(id.hashCode(), 100)
+
+        var cumulative = 0
+        return names.first { (_, probability) ->
+            cumulative += probability
+            random < cumulative
+        }.first
     }
 
-    val chat = Chat(
-        title = "Chat Screen Example",
-        messages = msgs,
-        createdDate = LocalDateTime.now(),
-        lastDateModified = LocalDateTime.now()
-    )
 
-    val scope = rememberCoroutineScope()
-
-    /*DroidMentorTheme {
-        ChatScreen(
-            {
-                chat.messages.add(
-                    Msg(it, user)
-                )
-                scope.launch {
-                    delay(1500.milliseconds)
-                    chat.messages.add(Msg(aiMSG.random(), ai))
-                }
-
-            },
-            conversation = chat
+    fun getPreviewMsgs(chatId: String) = messages.mapIndexed { i, message ->
+        Msg(
+            chatId = chatId,
+            order = i + 1,
+            content = message,
+            isUser = (i % 2 == 0)
         )
-    }*/
+    }
+
+    @Composable
+    private fun PreviewOf(state: ChatScreenState) {
+        DroidMentorTheme {
+            ChatScreenView(
+                state = state,
+                onCopy = {name, msg -> Log.d("ChatScreenView", "Copying $msg to $name")},
+                onRefresh = { Log.d("ChatScreenView", "refrshing $it")},
+                onSend = { Log.d("ChatScreenView", "Sending Message $it")}
+            )
+        }
+    }
+
+    @Preview(showBackground = true, name = "New Chat")
+    @Composable
+    fun NewChatScreenPreview() = PreviewOf(ChatScreenState.NewChat)
+
+    @Preview(showBackground = true, name = "Chat")
+    @Composable
+    fun ChatScreenPreview() {
+        val chat = getPreviewChat()
+        return PreviewOf(
+            ChatScreenState.Chatting(
+                chat = chat,
+                messages = getPreviewMsgs(chat.id),
+                ai = getName(chat.id, ais),
+                author = getName(chat.id, authors),
+                chatting = true
+            )
+        )
+    }
+
+    @Preview(showBackground = true, name = "Chat")
+    @Composable
+    fun ChattingWaitingScreenPreview() {
+        val chat = getPreviewChat()
+        val msgs = getPreviewMsgs(chat.id)
+        return PreviewOf(
+            ChatScreenState.Chatting(
+                chat = chat,
+                messages = msgs.subList(0, msgs.size-1),
+                ai = getName(chat.id, ais),
+                author = getName(chat.id, authors),
+                chatting = false
+            )
+        )
+    }
+
+    @Preview(showBackground = true, name = "Chat")
+    @Composable
+    fun ChattingScreenPreview() {
+        val aiMSG = listOf("Reply hazy try again.", "Ask again later.", "Better not tell you now.", "Cannot predict now.", "Go for it!", "You will have to wait.", "Ask again later.", "Concentrate and ask again.", "Never going to happen!", "The odds of that happening are pretty slim.", "My reply is no.", "My sources say no.", "Very doubtful.", "No.", "I have no response for that question...", "Why would I tell you?", "Forget about it.", "Don't bet on it.", "Who knows?", "Without a doubt.", "You may rely on it.", "Outlook good.", "Probably.", "Most likely.", "This is not the Bot you're looking for ༼ﾉ۞⌂۞༽ﾉ", "There's a pretty good chance.", "No, don't even think about.", "Yes, in due time.", "It is certain.", "Signs point to yes.", "Yes definitely.", "As I see it, yes.", "Yes.", "Signs point to yes.")
+
+        val msgs = remember { mutableStateListOf<Msg>() }
+
+        val scope = rememberCoroutineScope()
+
+        DroidMentorTheme {
+            ChatScreenView(
+                state = ChatScreenState.Chatting(
+                    chat = chatBall,
+                    messages = msgs,
+                    ai = "8Ball",
+                    author = "User",
+                    chatting = true
+                ),
+                onSend = {
+                    msgs.add(
+                        Msg(
+                            content = it,
+                            chatId = chatBall.id,
+                            isUser = true,
+                            order = msgs.size + 1
+                        )
+                    )
+                    scope.launch {
+                        delay(1500.milliseconds)
+                        msgs.add(
+                            Msg(
+                                content = aiMSG.random(),
+                                chatId = chatBall.id,
+                                isUser = false,
+                                order = msgs.size + 1
+                            )
+                        )
+                    }
+
+                }
+            )
+        }
+    }
 }
-
-@Preview
-@Composable
-fun NoChatScreenPreview() {
-
-    val ai = Account(
-        "ai",
-        "AI",
-        false,
-    )
-
-    val user = Account(
-        "man",
-        "Human Man",
-        true
-    )
-
-    val aiMSG = listOf("Reply hazy try again.", "Ask again later.", "Better not tell you now.", "Cannot predict now.", "Go for it!", "You will have to wait.", "Ask again later.", "Concentrate and ask again.", "Never going to happen!", "The odds of that happening are pretty slim.", "My reply is no.", "My sources say no.", "Very doubtful.", "No.", "I have no response for that question...", "Why would I tell you?", "Forget about it.", "Don't bet on it.", "Who knows?", "Without a doubt.", "You may rely on it.", "Outlook good.", "Probably.", "Most likely.", "This is not the Bot you're looking for ༼ﾉ۞⌂۞༽ﾉ", "There's a pretty good chance.", "No, don't even think about.", "Yes, in due time.", "It is certain.", "Signs point to yes.", "Yes definitely.", "As I see it, yes.", "Yes.", "Signs point to yes.")
-
-    val msgs = remember { mutableStateListOf<Msg>() }
-
-    val chat = Chat(
-        title = "Chat Screen Example",
-        messages = msgs,
-        createdDate = LocalDateTime.now(),
-        lastDateModified = LocalDateTime.now()
-    )
-
-    val scope = rememberCoroutineScope()
-
-    /*DroidMentorTheme {
-        ChatScreen(
-            {
-                chat.messages.add(
-                    Msg(it, user)
-                )
-                scope.launch {
-                    delay(1500.milliseconds)
-                    chat.messages.add(Msg(aiMSG.random(), ai))
-                }
-
-            },
-            conversation = chat
-        )
-    }*/
-}*/

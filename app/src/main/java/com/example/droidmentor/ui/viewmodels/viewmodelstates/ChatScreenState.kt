@@ -14,8 +14,8 @@ sealed class ChatScreenState {
         val chat: Chat,
         val messages: List<Msg>,
         val ai: String,
-        val author: String
-        //val chattingState: ChattingScreenState
+        val author: String,
+        val chatting: Boolean
     ) : ChatScreenState()
 
     data class Error(

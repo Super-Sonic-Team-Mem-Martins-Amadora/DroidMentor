@@ -51,9 +51,10 @@ fun ChatInput(
     modifier: Modifier = Modifier,
     onSend: (String) -> Unit = {},
     onValueChanged: (String) -> Unit = {},
+    initialValue: String = "",
     placeholder: @Composable (() -> Unit)? = null,
 ) {
-    var chatInput by remember { mutableStateOf("") }
+    var chatInput by remember { mutableStateOf(initialValue) }
 
     val sendAlpha by animateFloatAsState(
         targetValue = if (chatInput.isNotEmpty()) 1f else 0f,
