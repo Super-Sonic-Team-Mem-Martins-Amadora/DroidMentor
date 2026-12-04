@@ -16,6 +16,7 @@ fun ChatScreen(
         is ChatScreenState.Error -> ErrorScreen(currentState.error, viewModel::onRetry)
         else -> ChatScreenView(
             state = currentState,
+            ball = viewModel::ballGet,
             bClick = viewModel::ballClick,
             onSend = viewModel::sendMessage,
             onCopy = viewModel::copyText,

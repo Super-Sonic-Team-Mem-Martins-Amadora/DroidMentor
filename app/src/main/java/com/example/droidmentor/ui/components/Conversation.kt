@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.droidmentor.ChatUser
 import com.example.droidmentor.core.domain.Chat
 import com.example.droidmentor.core.domain.Msg
 import java.time.LocalDateTime
@@ -27,8 +28,8 @@ import java.time.LocalDateTime
 fun Conversation(
     messages: List<Msg>,
     modifier: Modifier = Modifier,
-    ai: String? = null,
-    author: String? = null,
+    ai: ChatUser? = null,
+    author: ChatUser? = null,
     onRefresh: (String) -> Unit = {},
     onCopy: (String) -> Unit = {},
     canCopy: (Msg) -> Boolean = { false },

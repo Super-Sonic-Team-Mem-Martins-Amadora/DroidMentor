@@ -35,6 +35,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.droidmentor.ChatUser
 import com.example.droidmentor.R
 import com.example.droidmentor.core.domain.Chat
 import com.example.droidmentor.core.domain.Msg
@@ -56,6 +57,7 @@ import kotlin.time.Duration.Companion.milliseconds
 @Composable
 fun ChatScreenView(
     state: ChatScreenState,
+    ball: () -> Boolean = { false },
     bClick: () -> Unit = {},
     onSend: (String) -> Unit = {},
     onCopy: (name: String, content: String) -> Unit = {_, _ -> },
@@ -186,7 +188,7 @@ fun ChatScreenView(
                             label = {
                                 Box {
                                     Text(
-                                        text = if (state is ChatScreenState.Chatting && state.chat.ball) "8Ball" else "DroidMentor",
+                                        text = if (ball()) "8Ball" else "DroidMentor",
                                         style = TextStyle(
                                             color = MaterialTheme.colorScheme.primaryContainer,
                                             fontFamily = comicSansFamily,
@@ -197,7 +199,7 @@ fun ChatScreenView(
                                         ),
                                     )
                                     Text(
-                                        text = if (state is ChatScreenState.Chatting && state.chat.ball) "8Ball" else "DroidMentor",
+                                        text = if (ball()) "8Ball" else "DroidMentor",
                                         style = TextStyle(
                                             color = MaterialTheme.colorScheme.primary,
                                             drawStyle = Stroke(
@@ -268,23 +270,25 @@ class ChatViewPreviews {
     )
 
     private val authors = listOf(
-        "Sonic" to 50,
-        "Miles “Tails”" to 30,
-        "Amy" to 10,
-        "Knuckles" to 10
+        ChatUser("Sonic", "sonic", "#") to 50,
+        ChatUser("Miles “Tails”", "tails", "") to 30,
+        ChatUser("Amy", "amy", "") to 10,
+        ChatUser("Knuckles", "knuckles", "") to 10
     )
 
     private val ais = listOf(
-        "Shadow" to 45,
-        "AI" to 25,
-        "Gemini" to 15,
-        "Claude" to 10,
-        "Vector" to 2,
-        "Blaze" to 2,
-        "Silver" to 1
+        ChatUser("Shadow", "shadow", "") to 45,
+        ChatUser("AI", "shadow", "") to 25,
+        ChatUser("Gemini", "shadow", "") to 15,
+        ChatUser("Claude", "shadow", "") to 5,
+        ChatUser("Metal Sonic", "shadow", "") to 5,
+        ChatUser("Vector", "shadow", "") to 2,
+        ChatUser("Blaze", "shadow", "") to 2,
+        ChatUser("Silver", "shadow", "") to 1
     )
 
-    fun <T> getName(id: T, names: List<Pair<String, Int>>): String {
+    fun <T> getUser(id: T, names: List<Pair<ChatUser, Int>>): ChatUser {
+        require(names.sumOf { it.second } == 100)
         val random = Math.floorMod(id.hashCode(), 100)
 
         var cumulative = 0
@@ -328,8 +332,8 @@ class ChatViewPreviews {
             ChatScreenState.Chatting(
                 chat = chat,
                 messages = getPreviewMsgs(chat.id),
-                ai = getName(chat.id, ais),
-                author = getName(chat.id, authors),
+                ai = getUser(chat.id, ais),
+                author = getUser(chat.id, authors),
                 chatting = true
             )
         )
@@ -344,8 +348,8 @@ class ChatViewPreviews {
             ChatScreenState.Chatting(
                 chat = chat,
                 messages = msgs.subList(0, msgs.size-1),
-                ai = getName(chat.id, ais),
-                author = getName(chat.id, authors),
+                ai = getUser(chat.id, ais),
+                author = getUser(chat.id, authors),
                 chatting = false
             )
         )
@@ -365,8 +369,16 @@ class ChatViewPreviews {
                 state = ChatScreenState.Chatting(
                     chat = chatBall,
                     messages = msgs,
-                    ai = "8Ball",
-                    author = "User",
+                    ai = ChatUser(
+                        name = "8Ball",
+                        resourceName = "ball",
+                        colorHex = "#000000"
+                    ),
+                    author = ChatUser(
+                        name = "User",
+                        resourceName = "tails",
+                        colorHex = "#000000"
+                    ),
                     chatting = true
                 ),
                 onSend = {

@@ -46,6 +46,10 @@ class ChatViewModel(
     //private val chatId = savedStateHandle.getStateFlow<String?>(Navigation.CHAT_ID_KEY, null)
     private val ball = savedStateHandle.getStateFlow(BALL_KEY, false)
 
+    fun ballGet(): Boolean {
+        return ball.value
+    }
+
     private sealed class Trigger {
 
         data object StartNew: Trigger()
@@ -103,7 +107,7 @@ class ChatViewModel(
                 } else {
                     getUser(chatId, ais)
                 },
-                //author = getUser(chatId, authors),
+                author = getUser(chatId, authors),
                 chatting = chatting == ChattingState.Chatting
             ) as ChatScreenState
         }
@@ -254,10 +258,10 @@ class ChatViewModel(
         const val BALL_KEY = "ball"
 
         private val authors = listOf(
-            "Sonic" to 50,
-            "Miles “Tails”" to 30,
-            "Amy" to 10,
-            "Knuckles" to 10
+            ChatUser("Sonic", "sonic", "#") to 50,
+            ChatUser("Miles “Tails”", "tails", "") to 30,
+            ChatUser("Amy", "amy", "") to 10,
+            ChatUser("Knuckles", "knuckles", "") to 10
         )
 
         private val aiMSG = listOf("Reply hazy try again.", "Ask again later.", "Better not tell you now.", "Cannot predict now.", "Go for it!", "You will have to wait.", "Ask again later.", "Concentrate and ask again.", "Never going to happen!", "The odds of that happening are pretty slim.", "My reply is no.", "My sources say no.", "Very doubtful.", "No.", "I have no response for that question...", "Why would I tell you?", "Forget about it.", "Don't bet on it.", "Who knows?", "Without a doubt.", "You may rely on it.", "Outlook good.", "Probably.", "Most likely.", "This is not the Ai you're looking for ༼ﾉ۞⌂۞༽ﾉ", "There's a pretty good chance.", "No, don't even think about.", "Yes, in due time.", "It is certain.", "Signs point to yes.", "Yes definitely.", "As I see it, yes.", "Yes.", "Signs point to yes.")

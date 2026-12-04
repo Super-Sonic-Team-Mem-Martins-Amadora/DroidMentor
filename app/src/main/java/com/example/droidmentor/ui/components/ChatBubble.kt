@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.droidmentor.ChatUser
 import com.example.droidmentor.R
 
 
@@ -57,7 +58,7 @@ fun ChatBubble(
     canCopy: Boolean,
     modifier: Modifier = Modifier,
     isLoading: Boolean = false,
-    author: String? = null,
+    author: ChatUser? = null,
     onRefresh: () -> Unit = {},
     onCopy: () -> Unit = {},
 ){
@@ -86,7 +87,7 @@ fun ChatBubble(
         val hasText = content.isNotBlank()
         author?.let {
             Text(
-                text = author,
+                text = it.name,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.surfaceDim
             )
