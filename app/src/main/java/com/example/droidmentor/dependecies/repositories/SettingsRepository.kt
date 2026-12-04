@@ -6,7 +6,5 @@ import com.example.droidmentor.database.DroidMentorDatabase
 class SettingsRepository(
     private val database: DroidMentorDatabase
 ) : SettingsRepositoryInterface {
-    override fun setAPIKey(apiKey: String) {
-        TODO("Not yet implemented")
-    }
+
 }

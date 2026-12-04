@@ -207,7 +207,8 @@ class MainActivity : ComponentActivity() {
                         Settings(
                             viewModel = viewModel(
                                 factory = SettingsViewModel.factory(
-                                    settingsRepository = dependencies.settingsRepository
+                                    credentialsRepository = dependencies.credentialsRepository,
+                                    aiService = dependencies.aiService
                                 )
                             ),
                             onBack = {
