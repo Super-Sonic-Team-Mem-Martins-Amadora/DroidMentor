@@ -1,19 +1,11 @@
 package com.example.droidmentor.ui.screens
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.droidmentor.core.domain.Chat
-import com.example.droidmentor.core.domain.Msg
 import com.example.droidmentor.ui.components.ErrorScreen
+import com.example.droidmentor.ui.screens.screensview.ChatScreenView
 import com.example.droidmentor.ui.viewmodels.ChatViewModel
 import com.example.droidmentor.ui.viewmodels.viewmodelstates.ChatScreenState
-import java.time.LocalDateTime
 
 @Composable
 fun ChatScreen(
