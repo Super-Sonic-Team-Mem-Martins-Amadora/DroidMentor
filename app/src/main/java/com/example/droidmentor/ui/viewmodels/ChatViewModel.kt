@@ -46,58 +46,36 @@ class ChatViewModel(
 
 
     private sealed class Trigger {
-        data class Start(val id: String?): Trigger
 
-        data object CreateChat: Trigger
+        data object StartNew: Trigger()
 
-        data class ChatCreated(val id: String): Trigger
+        data object CreateChat: Trigger()
 
-        data class Retry(val id: String): Trigger
+        data class StartChat(val id: String): Trigger()
+
+        data class Retry(val id: String): Trigger()
     }
     private enum class ChattingState { Waiting, Chatting }
 
     private val triggers = MutableSharedFlow<Trigger>(extraBufferCapacity = 1)
-    private val chattingState = MutableStateFlow<ChattingState>(ChattingState.Chatting)
+    private val chattingState = MutableStateFlow(ChattingState.Chatting)
 
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val state: StateFlow<ChatScreenState> =
         triggers
         .onStart {
-            emit(
-                Trigger.Start(
-                    savedStateHandle.get<String>(Navigation.CHAT_ID_KEY)
-                )
-            )
+            val id = savedStateHandle.get<String>(Navigation.CHAT_ID_KEY)
+            emit(id?.let { Trigger.StartChat(it) } ?: Trigger.StartNew)
         }
         .flatMapLatest { trigger ->
-
+            // Comentário do Prof, 04/12/2026
             // Flow of ChattingState
-
             when (trigger) {
-                is Trigger.Retry, is Trigger.ChatCreated -> combine(
-                    msgRepository.getMsgs(trigger.id),
-                    chatRepository.getChatFlow(trigger.id),
-                    chattingState
-                ) { msgs, chat, chatting ->
-                    ChatScreenState.Chatting(
-                        chat = chat,
-                        messages = msgs,
-                        ai = if (chat.ball) {
-                            "8Ball"
-                        } else {
-                            getName(chatId, ais)
-                        },
-                        author = getName(chatId, authors),
-                        chatting = chatting == ChattingState.Chatting
-                    ) as ChatScreenState
-                }
-                .onStart { if (trigger is Trigger.Retry) emit(ChatScreenState.LoadingChat) }
-                .catch { emit(ChatScreenState.Error(it))  }
+                is Trigger.StartChat -> getChattingFlow(trigger, trigger.id)
+                is Trigger.Retry -> getChattingFlow(trigger, trigger.id)
                 is Trigger.CreateChat -> flow { emit(ChatScreenState.LoadingChat) }
-                is Trigger.Start -> {
-                    // if id isnt null same flow as before else go to newChat state
-                }
+                is Trigger.StartNew -> flow { emit(ChatScreenState.NewChat) }
             }
         }
         .stateIn(
@@ -153,7 +131,7 @@ class ChatViewModel(
 
         savedStateHandle[Navigation.CHAT_ID_KEY] = chat.id
 
-        state.first { it is ChatScreenState.Chatting }
+        triggers.emit(Trigger.StartChat(chat.id))
     }
 
     private val replyAi: suspend (String) -> String = { message ->
@@ -241,7 +219,8 @@ class ChatViewModel(
 
     fun onRetry() {
         if (state.value is ChatScreenState.Error) {
-            triggers.tryEmit(Trigger.Retry)
+            val id = savedStateHandle.get<String>(Navigation.CHAT_ID_KEY)
+            triggers.tryEmit(id?.let { Trigger.Retry(it) } ?: Trigger.StartNew)
         }
     }
 
