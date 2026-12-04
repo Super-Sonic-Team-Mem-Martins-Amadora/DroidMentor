@@ -23,6 +23,6 @@ interface ChatDao {
     @Query("DELETE FROM chat WHERE id = :chatId")
     suspend fun deleteChat(chatId: String)
 
-    @Query("UPDATE chat SET title = :title  WHERE id = :chatId")
-    suspend fun changeTitle(chatId: String,title: String): ChatEntity
+    @Query("UPDATE chat SET title = :title WHERE id = :chatId")
+    suspend fun changeTitle(chatId: String,title: String)
 }

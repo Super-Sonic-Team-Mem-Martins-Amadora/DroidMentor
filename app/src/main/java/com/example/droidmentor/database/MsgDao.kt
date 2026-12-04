@@ -1,9 +1,11 @@
 package com.example.droidmentor.database
 
+import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 
+@Dao
 interface MsgDao {
 
     @Query("SELECT * FROM msg WHERE chatId = :chatId")

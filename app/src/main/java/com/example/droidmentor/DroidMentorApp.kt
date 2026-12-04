@@ -18,6 +18,7 @@ import com.example.droidmentor.dependecies.repositories.ChatRepository
 import com.example.droidmentor.dependecies.repositories.GeminiRepository
 import com.example.droidmentor.dependecies.repositories.MsgRepository
 import com.example.droidmentor.dependecies.repositories.SettingsRepository
+import com.example.droidmentor.dependecies.services.AiService
 
 class DroidMentorApp: Application(), DependenciesContainer {
 
@@ -32,6 +33,10 @@ class DroidMentorApp: Application(), DependenciesContainer {
 
     override val chatRepository: ChatRepositoryInterface by lazy {
         ChatRepository(database = database)
+    }
+
+    override val aiService: AiServicesInterface by lazy {
+        AiService(geminiRepository)
     }
 
     override val clipboardManager: ClipboardManager by lazy {

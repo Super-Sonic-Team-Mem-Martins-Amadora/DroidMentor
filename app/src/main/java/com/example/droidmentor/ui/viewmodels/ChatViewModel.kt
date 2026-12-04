@@ -15,6 +15,7 @@ import com.example.droidmentor.core.domain.Chat
 import com.example.droidmentor.core.domain.Msg
 import com.example.droidmentor.core.repositoriesinterfaces.ChatRepositoryInterface
 import com.example.droidmentor.core.repositoriesinterfaces.MsgRepositoryInterface
+import com.example.droidmentor.database.UnrecoverablePersistenceException
 import com.example.droidmentor.ui.viewmodels.viewmodelstates.ChatScreenState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -218,7 +219,13 @@ class ChatViewModel(
     }
 
     fun onRetry() {
-        if (state.value is ChatScreenState.Error) {
+        val curState = state.value
+        if (curState is ChatScreenState.Error) {
+            /*
+            TODO() check what happens if room returns empty
+            if (curState.error is UnrecoverablePersistenceException) {
+                savedStateHandle.remove<String?>(Navigation.CHAT_ID_KEY)
+            }*/
             val id = savedStateHandle.get<String>(Navigation.CHAT_ID_KEY)
             triggers.tryEmit(id?.let { Trigger.Retry(it) } ?: Trigger.StartNew)
         }
