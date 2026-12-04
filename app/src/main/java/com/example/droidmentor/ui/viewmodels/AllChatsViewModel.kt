@@ -6,7 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.droidmentor.core.domain.Chat
-import com.example.droidmentor.dependecies.repositories.ChatRepository
+import com.example.droidmentor.core.repositoriesinterfaces.ChatRepositoryInterface
 import com.example.droidmentor.ui.viewmodels.viewmodelstates.AllChatsState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.stateIn
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AllChatsViewModel(
-    private val chatRepository: ChatRepository
+    private val chatRepository: ChatRepositoryInterface
 ): ViewModel() {
 
     private enum class Trigger { Start, Retry }
@@ -50,7 +50,7 @@ class AllChatsViewModel(
 
     companion object {
         fun factory (
-            chatRepository: ChatRepository
+            chatRepository: ChatRepositoryInterface
         ): ViewModelProvider.Factory =
             viewModelFactory {
                 initializer {
