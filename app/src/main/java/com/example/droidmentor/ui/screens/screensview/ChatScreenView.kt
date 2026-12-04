@@ -49,7 +49,6 @@ import com.example.droidmentor.ui.components.headerSize
 import com.example.droidmentor.ui.theme.DroidMentorTheme
 import com.example.droidmentor.ui.theme.comicSansFamily
 import com.example.droidmentor.ui.viewmodels.viewmodelstates.ChatScreenState
-import com.example.droidmentor.ui.viewmodels.viewmodelstates.ChattingScreenState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
@@ -57,11 +56,11 @@ import kotlin.time.Duration.Companion.milliseconds
 @Composable
 fun ChatScreenView(
     state: ChatScreenState,
-    chattingState: ChattingScreenState,
     bClick: () -> Unit = {},
     onSend: (String) -> Unit = {},
     onCopy: (name: String, content: String) -> Unit = {_, _ -> },
     onValueChangedMessage: (String) -> Unit = {},
+    getMessage: () -> String = { "" },
     onRefresh: (String) -> Unit = {},
     onOpenSidebar: () -> Unit = {}
 ) {
@@ -224,6 +223,7 @@ fun ChatScreenView(
                 },
                 onValueChanged = onValueChangedMessage,
                 placeholder = if (state is ChatScreenState.NewChat) inputPlaceholder else null,
+                initialValue = getMessage(),
                 modifier = Modifier
                     .padding(15.dp)
                     .height(90.dp)
@@ -305,11 +305,10 @@ class ChatViewPreviews {
     }
 
     @Composable
-    private fun PreviewOf(state: ChatScreenState, chattingState: ChattingScreenState) {
+    private fun PreviewOf(state: ChatScreenState) {
         DroidMentorTheme {
             ChatScreenView(
                 state = state,
-                chattingState = chattingState,
                 onCopy = {name, msg -> Log.d("ChatScreenView", "Copying $msg to $name")},
                 onRefresh = { Log.d("ChatScreenView", "refrshing $it")},
                 onSend = { Log.d("ChatScreenView", "Sending Message $it")}
@@ -319,10 +318,7 @@ class ChatViewPreviews {
 
     @Preview(showBackground = true, name = "New Chat")
     @Composable
-    fun NewChatScreenPreview() = PreviewOf(
-        ChatScreenState.NewChat,
-        ChattingScreenState.Chatting
-    )
+    fun NewChatScreenPreview() = PreviewOf(ChatScreenState.NewChat)
 
     @Preview(showBackground = true, name = "Chat")
     @Composable
@@ -333,9 +329,9 @@ class ChatViewPreviews {
                 chat = chat,
                 messages = getPreviewMsgs(chat.id),
                 ai = getName(chat.id, ais),
-                author = getName(chat.id, authors)
-            ),
-            ChattingScreenState.Chatting
+                author = getName(chat.id, authors),
+                chatting = true
+            )
         )
     }
 
@@ -349,9 +345,9 @@ class ChatViewPreviews {
                 chat = chat,
                 messages = msgs.subList(0, msgs.size-1),
                 ai = getName(chat.id, ais),
-                author = getName(chat.id, authors)
-            ),
-            ChattingScreenState.Waiting
+                author = getName(chat.id, authors),
+                chatting = false
+            )
         )
     }
 
@@ -370,9 +366,9 @@ class ChatViewPreviews {
                     chat = chatBall,
                     messages = msgs,
                     ai = "8Ball",
-                    author = "User"
+                    author = "User",
+                    chatting = true
                 ),
-                chattingState = ChattingScreenState.Chatting,
                 onSend = {
                     msgs.add(
                         Msg(

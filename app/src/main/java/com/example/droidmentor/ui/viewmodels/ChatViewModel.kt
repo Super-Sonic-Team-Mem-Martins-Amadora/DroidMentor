@@ -15,18 +15,14 @@ import com.example.droidmentor.core.domain.Chat
 import com.example.droidmentor.core.domain.Msg
 import com.example.droidmentor.core.repositoriesinterfaces.ChatRepositoryInterface
 import com.example.droidmentor.core.repositoriesinterfaces.MsgRepositoryInterface
-import com.example.droidmentor.dependecies.repositories.ChatRepository
-import com.example.droidmentor.dependecies.repositories.MsgRepository
 import com.example.droidmentor.ui.viewmodels.viewmodelstates.ChatScreenState
-import com.example.droidmentor.ui.viewmodels.viewmodelstates.ChattingModeState
-import com.example.droidmentor.ui.viewmodels.viewmodelstates.ChattingScreenState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -45,90 +41,98 @@ class ChatViewModel(
     private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
-    private val chatId = savedStateHandle.getStateFlow<String?>(Navigation.CHAT_ID_KEY, null)
-    private val mode = savedStateHandle.getStateFlow<ChattingModeState>(MODE_KEY, ChattingModeState.Ai)
+    //private val chatId = savedStateHandle.getStateFlow<String?>(Navigation.CHAT_ID_KEY, null)
+    private val ball = savedStateHandle.getStateFlow(BALL_KEY, false)
 
-    fun <T> getName(id: T, names: List<Pair<String, Int>>): String {
-        val random = Math.floorMod(id.hashCode(), 100)
 
-        var cumulative = 0
-        return names.first { (_, probability) ->
-            cumulative += probability
-            random < cumulative
-        }.first
+    private sealed class Trigger {
+        data class Start(val id: String?): Trigger
+
+        data object CreateChat: Trigger
+
+        data class ChatCreated(val id: String): Trigger
+
+        data class Retry(val id: String): Trigger
     }
-
-    var click = 0
-
-    private enum class Trigger { Start, CreateChat, Retry }
+    private enum class ChattingState { Waiting, Chatting }
 
     private val triggers = MutableSharedFlow<Trigger>(extraBufferCapacity = 1)
+    private val chattingState = MutableStateFlow<ChattingState>(ChattingState.Chatting)
 
-    private val _chattingState = MutableStateFlow<ChattingScreenState>(ChattingScreenState.Chatting)
-
-    val chattingState = _chattingState.asStateFlow()
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val state: StateFlow<ChatScreenState> =
-        combine(
-            triggers.onStart { emit(Trigger.Start) },
-            chatId
-        ) { trigger, id ->
-            Pair(trigger, id)
+        triggers
+        .onStart {
+            emit(
+                Trigger.Start(
+                    savedStateHandle.get<String>(Navigation.CHAT_ID_KEY)
+                )
+            )
         }
-        .flatMapLatest { (trigger, id) ->
-            if (id != null) {
-                combine(
-                    msgRepository.getMsgs(id),
-                    chatRepository.getChatFlow(id),
-                    _chattingState
-                ) { msgs, chat, _ ->
+        .flatMapLatest { trigger ->
+
+            // Flow of ChattingState
+
+            when (trigger) {
+                is Trigger.Retry, is Trigger.ChatCreated -> combine(
+                    msgRepository.getMsgs(trigger.id),
+                    chatRepository.getChatFlow(trigger.id),
+                    chattingState
+                ) { msgs, chat, chatting ->
                     ChatScreenState.Chatting(
                         chat = chat,
                         messages = msgs,
                         ai = if (chat.ball) {
                             "8Ball"
                         } else {
-                            getName(id, ais)
+                            getName(chatId, ais)
                         },
-                        author = getName(id, authors)
-                        //chattingState = chattingState
+                        author = getName(chatId, authors),
+                        chatting = chatting == ChattingState.Chatting
                     ) as ChatScreenState
                 }
-                .onStart { if (trigger == Trigger.Retry) emit(ChatScreenState.LoadingChat) }
+                .onStart { if (trigger is Trigger.Retry) emit(ChatScreenState.LoadingChat) }
                 .catch { emit(ChatScreenState.Error(it))  }
-            } else {
-                flow {
-                    when (trigger) {
-                        Trigger.CreateChat -> emit(ChatScreenState.LoadingChat)
-                        else -> emit(ChatScreenState.NewChat)
-                    }
-                }.catch { emit(ChatScreenState.Error(it))  }
+                is Trigger.CreateChat -> flow { emit(ChatScreenState.LoadingChat) }
+                is Trigger.Start -> {
+                    // if id isnt null same flow as before else go to newChat state
+                }
             }
         }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = if (chatId.value == null) ChatScreenState.NewChat else ChatScreenState.LoadingChat
+            initialValue = ChatScreenState.LoadingChat
         )
 
-    /*val state: StateFlow<ChatScreenState> = regionState()
-    val state: MutableStateFlow<>*/
-
-    // Flow of triggers that are turned into a flow of states, flow of states changes evrytime a trigger sis added on the flow of triggers
-    // state machine is how the flow of states responds to the changes of the flow of triggers
-
-    // Loading
-
-    // Chatting
-    // Ai Answering
-    // Writing
-    // Error
-
-    // Error
+    private fun getChattingFlow(trigger: Trigger, chatId: String): Flow<ChatScreenState> =
+        combine(
+            msgRepository.getMsgs(chatId),
+            chatRepository.getChatFlow(chatId),
+            chattingState
+        ) { msgs, chat, chatting ->
+            ChatScreenState.Chatting(
+                chat = chat,
+                messages = msgs,
+                ai = if (chat.ball) {
+                    "8Ball"
+                } else {
+                    getName(chatId, ais)
+                },
+                author = getName(chatId, authors),
+                chatting = chatting == ChattingState.Chatting
+            ) as ChatScreenState
+        }
+        .onStart { if (trigger is Trigger.Retry) emit(ChatScreenState.LoadingChat) }
+        .catch { emit(ChatScreenState.Error(it))  }
 
     fun onValueChangeMessage(message: String) {
         savedStateHandle[MESSAGE_KEY] = message
+    }
+
+    fun getUserMessage(): String {
+        return savedStateHandle.get<String>(MESSAGE_KEY) ?: ""
     }
 
     suspend fun createChat() {
@@ -137,7 +141,7 @@ class ChatViewModel(
         val currentTitle = savedStateHandle.get<String>(MESSAGE_KEY) ?: "Untitled"
         val chat = Chat(
             title = currentTitle,
-            ball = mode.value == ChattingModeState.Ball
+            ball = ball.value
         )
         chatRepository.addChat(chat)
 
@@ -170,7 +174,7 @@ class ChatViewModel(
 
             val current = state.value
             if (current is ChatScreenState.Chatting) {
-                _chattingState.value = ChattingScreenState.Waiting
+                chattingState.value = ChattingState.Waiting
                 try {
                     val reply = if (current.chat.ball) eightBall else replyAi
                     send(current.chat.id, message, current.messages.size, reply)
@@ -179,7 +183,7 @@ class ChatViewModel(
                 } catch (e: Exception) {
                     Log.e("ChatViewModel", "Failed to get reply", e)
                 } finally {
-                    _chattingState.value = ChattingScreenState.Chatting
+                    chattingState.value = ChattingState.Chatting
                 }
             } else {
                 // Error
@@ -223,12 +227,13 @@ class ChatViewModel(
         clipboard.setPrimaryClip(clip)
     }
 
+    var click = 0
     fun ballClick() {
         click++
         if (click < 20) return
         if (click == 20) {
             if (state.value is ChatScreenState.NewChat) {
-                savedStateHandle[MODE_KEY] = ChattingModeState.Ball
+                savedStateHandle[BALL_KEY] = true
             }
         }
         click = 0
@@ -240,9 +245,19 @@ class ChatViewModel(
         }
     }
 
+    fun <T> getName(id: T, names: List<Pair<String, Int>>): String {
+        val random = Math.floorMod(id.hashCode(), 100)
+
+        var cumulative = 0
+        return names.first { (_, probability) ->
+            cumulative += probability
+            random < cumulative
+        }.first
+    }
+
     companion object {
         const val MESSAGE_KEY = "current_message"
-        const val MODE_KEY = "ai_mode"
+        const val BALL_KEY = "ball"
 
         private val authors = listOf(
             "Sonic" to 50,
@@ -264,8 +279,8 @@ class ChatViewModel(
         )
 
         fun factory(
-            chatRepository: ChatRepository,
-            msgRepository: MsgRepository,
+            chatRepository: ChatRepositoryInterface,
+            msgRepository: MsgRepositoryInterface,
             clipboard: ClipboardManager,
         ): ViewModelProvider.Factory =
             viewModelFactory {
