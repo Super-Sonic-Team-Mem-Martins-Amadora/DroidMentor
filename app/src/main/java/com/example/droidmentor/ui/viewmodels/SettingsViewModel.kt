@@ -5,8 +5,9 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.example.droidmentor.core.repositoriesinterfaces.CredentialsRepositoryInterface
+import com.example.droidmentor.core.repositoriesinterfaces.SettingsRepositoryInterface
 import com.example.droidmentor.core.servicesinterface.AiServicesInterface
+import com.example.droidmentor.database.UnrecoverablePersistenceException
 import com.example.droidmentor.ui.viewmodels.viewmodelstates.SettingsState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,28 +15,59 @@ import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
 class SettingsViewModel(
-    val credentialsRepository: CredentialsRepositoryInterface,
+    val settingsRepository: SettingsRepositoryInterface,
     val aiService: AiServicesInterface
 ) : ViewModel() {
     val state = MutableStateFlow<SettingsState>(SettingsState.Content)
 
-    fun sendAPIKey(apikey: String) {
-        try {
-            state.tryEmit(SettingsState.Loading)
-            viewModelScope.launch {
-                if (aiService.checkAPIKey(apikey)) {
-                    credentialsRepository.saveAPIKey(apikey)
-                    state.emit(SettingsState.Content)
+    fun saveAPIKey(apiKey: String) {
+        val fail = SettingsState.SaveError("Couldn't save API Key")
+
+        viewModelScope.launch {
+            state.value = SettingsState.Loading
+
+            val result = try {
+                if (aiService.checkAPIKey(apiKey)) {
+                    settingsRepository.saveAPIKey(apiKey)
+                    SettingsState.SaveSuccess("Saved API Key")
+                } else {
+                    fail
                 }
-                else {
-                    state.emit(SettingsState.APIKeyError)
-                    delay(3000.milliseconds)
-                    state.emit(SettingsState.Content)
-                }
+            } catch (ex: UnrecoverablePersistenceException) {
+                fail
+            } catch (ex: Exception) {
+                SettingsState.Error(ex)
+            }
+
+            state.value = result
+
+            if (result !is SettingsState.Error) {
+                delay(3000.milliseconds)
+                state.value = SettingsState.Content
             }
         }
-        catch (ex: Exception){
-            state.tryEmit(SettingsState.Error(ex))
+    }
+
+
+    fun saveTheme(theme: String) {
+        viewModelScope.launch {
+            state.value = SettingsState.Loading
+
+            val result = try {
+                settingsRepository.saveTheme(theme)
+                SettingsState.SaveSuccess("Saved Theme")
+            } catch (ex: UnrecoverablePersistenceException) {
+                SettingsState.SaveError("Couldn't save Theme")
+            } catch (ex: Exception) {
+                SettingsState.Error(ex)
+            }
+
+            state.value = result
+
+            if (result !is SettingsState.Error) {
+                delay(3000.milliseconds)
+                state.value = SettingsState.Content
+            }
         }
     }
 
@@ -46,12 +78,12 @@ class SettingsViewModel(
 
     companion object {
         fun factory (
-            credentialsRepository: CredentialsRepositoryInterface,
+            settingsRepository: SettingsRepositoryInterface,
             aiService: AiServicesInterface
         ): ViewModelProvider.Factory =
             viewModelFactory {
                 initializer {
-                    SettingsViewModel(credentialsRepository, aiService)
+                    SettingsViewModel(settingsRepository, aiService)
                 }
             }
     }

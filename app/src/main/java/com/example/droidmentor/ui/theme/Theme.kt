@@ -5,6 +5,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import com.example.droidmentor.core.repositoriesinterfaces.SettingsRepositoryInterface
 
 private val LightColorScheme = lightColorScheme(
     primary = Blue,
@@ -41,11 +44,25 @@ fun DroidMentorTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
-    var theme = darkTheme;
+    MaterialTheme(
+        colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
+        typography = Typography,
+        content = content
+    )
+}
 
-    val colorScheme = when {
-        theme -> DarkColorScheme
-        else -> LightColorScheme
+@Composable
+fun DroidMentorTheme(
+    settingsRepo: SettingsRepositoryInterface,
+    content: @Composable () -> Unit
+) {
+
+    val theme by settingsRepo.theme.collectAsState(initial = "SYSTEM")
+
+    val colorScheme = when (theme) {
+        "LIGHT" -> LightColorScheme
+        "DARK" -> DarkColorScheme
+        else -> if (isSystemInDarkTheme()) DarkColorScheme else LightColorScheme
     }
 
     MaterialTheme(

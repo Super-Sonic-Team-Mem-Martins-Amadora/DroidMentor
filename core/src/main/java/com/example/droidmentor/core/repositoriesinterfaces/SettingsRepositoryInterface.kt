@@ -1,5 +1,18 @@
 package com.example.droidmentor.core.repositoriesinterfaces
 
-interface SettingsRepositoryInterface {
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 
+
+
+interface SettingsRepositoryInterface {
+    val apiKey: Flow<String?>
+
+    val theme: Flow<String?>
+
+    suspend fun saveTheme(theme: String)
+
+    suspend fun saveAPIKey(apiKey: String)
+
+    suspend fun hasAPIKey(): Boolean = apiKey.first() != null
 }

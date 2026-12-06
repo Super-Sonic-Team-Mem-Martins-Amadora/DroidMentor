@@ -24,7 +24,8 @@ fun Settings(
             onBack = onBack,
             onEasterEgg = onEasterEgg,
             onOpenAbout = onOpenAbout,
-            onSendApiKey = viewModel::sendAPIKey
+            onSaveApiKey = viewModel::saveAPIKey,
+            onSaveTheme = viewModel::saveTheme
         )
     }
 }

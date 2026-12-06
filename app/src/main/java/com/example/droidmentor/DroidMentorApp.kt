@@ -8,23 +8,21 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.room.Room
 import com.example.droidmentor.core.repositoriesinterfaces.ChatRepositoryInterface
-import com.example.droidmentor.core.repositoriesinterfaces.CredentialsRepositoryInterface
-import com.example.droidmentor.core.repositoriesinterfaces.MsgRepositoryInterface
 import com.example.droidmentor.core.repositoriesinterfaces.SettingsRepositoryInterface
+import com.example.droidmentor.core.repositoriesinterfaces.MsgRepositoryInterface
 import com.example.droidmentor.core.servicesinterface.AiServicesInterface
 import com.example.droidmentor.database.DroidMentorDatabase
-import com.example.droidmentor.datastore.DataStoreCredentialsRepository
+import com.example.droidmentor.datastore.DataStoreSettingsRepository
 import com.example.droidmentor.dependecies.repositories.ChatRepository
 import com.example.droidmentor.dependecies.repositories.GeminiRepository
 import com.example.droidmentor.dependecies.repositories.MsgRepository
-import com.example.droidmentor.dependecies.repositories.SettingsRepository
 import com.example.droidmentor.dependecies.services.AiService
 
 class DroidMentorApp: Application(), DependenciesContainer {
 
-    private val credentialsDataStore: DataStore<Preferences> by preferencesDataStore(
-        name = "credentials",
-        corruptionHandler = DataStoreCredentialsRepository.corruptionHandler
+    private val settingsDataStore: DataStore<Preferences> by preferencesDataStore(
+        name = "settings",
+        corruptionHandler = DataStoreSettingsRepository.corruptionHandler
     )
 
     private val database: DroidMentorDatabase by lazy {
@@ -43,10 +41,6 @@ class DroidMentorApp: Application(), DependenciesContainer {
         getSystemService<ClipboardManager>() as ClipboardManager
     }
 
-    override val settingsRepository: SettingsRepositoryInterface by lazy {
-        SettingsRepository(database = database)
-    }
-
     override val msgRepository: MsgRepositoryInterface by lazy {
         MsgRepository(database = database)
     }
@@ -55,7 +49,7 @@ class DroidMentorApp: Application(), DependenciesContainer {
         GeminiRepository(database = database)
     }
 
-    override val credentialsRepository: CredentialsRepositoryInterface by lazy {
-        DataStoreCredentialsRepository(dataStore = credentialsDataStore)
+    override val settingsRepository: SettingsRepositoryInterface by lazy {
+        DataStoreSettingsRepository(dataStore = settingsDataStore)
     }
 }

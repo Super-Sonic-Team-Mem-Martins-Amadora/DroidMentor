@@ -29,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.droidmentor.R
@@ -52,7 +53,8 @@ fun SettingsScreenView(
     onBack: () -> Unit = {},
     onEasterEgg: () -> Unit = {},
     onOpenAbout: () -> Unit = {},
-    onSendApiKey: (String) -> Unit = {},
+    onSaveApiKey: (String) -> Unit = {},
+    onSaveTheme: (String) -> Unit = {},
     initialDialog: SettingsDialog? = null,
 ) {
     var openDialog by remember { mutableStateOf(initialDialog) }
@@ -121,8 +123,8 @@ fun SettingsScreenView(
             title = dialog.title,
             content = {
                 when (dialog) {
-                    SettingsDialog.Theme -> ThemeContent()
-                    SettingsDialog.ApiKey -> ApiKeyContent(state, onSendApiKey)
+                    SettingsDialog.Theme -> ThemeContent(state, onSaveTheme)
+                    SettingsDialog.ApiKey -> ApiKeyContent(state, onSaveApiKey)
                 }
             }
         )
@@ -130,17 +132,38 @@ fun SettingsScreenView(
 }
 
 @Composable
-private fun ThemeContent() {
+private fun ThemeContent(
+    state: SettingsState,
+    onSaveTheme: (String) -> Unit
+) {
+    val enabled = state !is SettingsState.Loading
+
     DroidButton(
-        label = "Light", onClick = {}, alignLeft = true,
+        label = "System", onClick = { onSaveTheme("SYSTEM") },
+        modifier = Modifier.fillMaxWidth(),
+        enabled = enabled,
+        icon = { DroidIcon(iconFile = R.drawable.tails, iconSize = 24.dp, tint = Color.Unspecified, iconDesc = "system") },
+
+    )
+    DroidButton(
+        label = "Light", onClick = { onSaveTheme("LIGHT") },
+        modifier = Modifier.fillMaxWidth(),
+        enabled = enabled,
         icon = { DroidIcon(iconFile = R.drawable.sonic, iconSize = 24.dp, tint = Color.Unspecified, iconDesc = "Light") },
-        modifier = Modifier.fillMaxWidth()
+
     )
     DroidButton(
-        label = "Dark", onClick = {}, alignLeft = true,
+        label = "Dark", onClick = { onSaveTheme("DARK") },
+        modifier = Modifier.fillMaxWidth(),
+        enabled = enabled,
         icon = { DroidIcon(iconFile = R.drawable.shadow, iconSize = 24.dp, tint = Color.Unspecified, iconDesc = "Dark") },
-        modifier = Modifier.fillMaxWidth()
     )
+
+    when (state) {
+        is SettingsState.SaveSuccess -> StatusMessage(state.message, isError = false)
+        is SettingsState.SaveError -> StatusMessage(state.message, isError = true)
+        else -> {}
+    }
 }
 
 @Composable
@@ -148,52 +171,87 @@ private fun ApiKeyContent(
     state: SettingsState,
     onSend: (String) -> Unit
 ) {
-    Surface(
-        shape = RoundedCornerShape(15.dp),
-        border = BorderStroke(3.dp, MaterialTheme.colorScheme.primary),
-    ) {
-        Column {
-            var input by remember { mutableStateOf("") }
-            val isLoading = state == SettingsState.Loading
+    var input by remember { mutableStateOf("") }
+    val isLoading = state is SettingsState.Loading
+    val isError = state is SettingsState.SaveError
 
-            if (state == SettingsState.Content || isLoading) {
-                TextField(
-                    placeholder = { Text("Set API Key", style = MaterialTheme.typography.bodyMedium) },
-                    value = input,
-                    onValueChange = { input = it },
-                    textStyle = MaterialTheme.typography.bodyMedium,
-                    singleLine = true,
-                    enabled = !isLoading,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { onSend(input) }),
-                    trailingIcon = {
-                        if (isLoading) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(16.dp),
-                                strokeWidth = 2.dp,
-                                color = MaterialTheme.colorScheme.tertiary
-                            )
-                        }
-                    },
-                    colors = TextFieldDefaults.colors(
-                        focusedIndicatorColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent,
-                        focusedContainerColor = Color.Transparent,
-                        unfocusedContainerColor = Color.Transparent,
-                    )
-                )
-                DroidButton(label = "Send", onClick = { onSend(input) })
-            }
-            if (state == SettingsState.APIKeyError) {
-                Text(
-                    modifier = Modifier.padding(start = 4.dp),
-                    text = "Invalid API key",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.tertiary
-                )
-            }
+    /*
+        val borderColor by animateColorAsState(
+            if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+            label = "apiKeyBorder"
+        )
+    */
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Surface(
+            shape = RoundedCornerShape(15.dp),
+            border = BorderStroke(3.dp, if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            TextField(
+                placeholder = { Text("Set API Key", style = MaterialTheme.typography.bodyMedium) },
+                value = input,
+                onValueChange = { input = it },
+                textStyle = MaterialTheme.typography.bodyMedium,
+                singleLine = true,
+                enabled = !isLoading,
+                isError = isError,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { onSend(input) }),
+                trailingIcon = {
+                    if (isLoading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            strokeWidth = 2.dp,
+                            color = MaterialTheme.colorScheme.tertiary
+                        )
+                    }
+                },
+                colors = TextFieldDefaults.colors(
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent,
+                    errorIndicatorColor = Color.Transparent,
+                    focusedContainerColor = Color.Transparent,
+                    unfocusedContainerColor = Color.Transparent,
+                    errorContainerColor = Color.Transparent,
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
+        DroidButton(
+            label = "Send",
+            onClick = {
+                onSend(input)
+                input = ""
+            },
+            enabled = !isLoading && input.isNotBlank(),
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        when (state) {
+            is SettingsState.SaveSuccess -> StatusMessage(state.message, isError = false)
+            is SettingsState.SaveError -> StatusMessage(state.message, isError = true)
+            else -> {}
         }
     }
+}
+
+
+@Composable
+private fun StatusMessage(message: String, isError: Boolean) {
+    Text(
+        text = message,
+        color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+        style = MaterialTheme.typography.bodyMedium,
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp, vertical = 4.dp)
+    )
 }
 
 @Preview(showBackground = true)
@@ -214,6 +272,42 @@ fun SettingsApiKeyLoadingPreview() {
 @Composable
 fun SettingsApiKeyErrorPreview() {
     DroidMentorTheme(darkTheme = true) {
-        SettingsScreenView(SettingsState.APIKeyError, initialDialog = SettingsDialog.ApiKey)
+        SettingsScreenView(
+            state = SettingsState.SaveError("Invalid API key"),
+            initialDialog = SettingsDialog.ApiKey
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun SettingsThemeErrorPreview() {
+    DroidMentorTheme(darkTheme = true) {
+        SettingsScreenView(
+            state = SettingsState.SaveError("Invalid Theme"),
+            initialDialog = SettingsDialog.Theme
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun SettingsApiKeySuccessPreview() {
+    DroidMentorTheme(darkTheme = true) {
+        SettingsScreenView(
+            state = SettingsState.SaveSuccess("API key saved"),
+            initialDialog = SettingsDialog.ApiKey
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun SettingsThemeSuccessPreview() {
+    DroidMentorTheme(darkTheme = true) {
+        SettingsScreenView(
+            state = SettingsState.SaveSuccess("Theme updated"),
+            initialDialog = SettingsDialog.Theme
+        )
     }
 }

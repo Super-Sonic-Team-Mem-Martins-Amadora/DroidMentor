@@ -8,19 +8,20 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
-import com.example.droidmentor.core.repositoriesinterfaces.CredentialsRepositoryInterface
+import com.example.droidmentor.core.repositoriesinterfaces.SettingsRepositoryInterface
 import com.example.droidmentor.database.UnrecoverablePersistenceException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 
-class DataStoreCredentialsRepository(
+class DataStoreSettingsRepository(
     private val dataStore: DataStore<Preferences>
-) : CredentialsRepositoryInterface {
+) : SettingsRepositoryInterface {
 
     //Nome das propriedades no ficheiro, must be private
      companion object {
          private val API_KEY = stringPreferencesKey("api_key")
+        private val THEME = stringPreferencesKey("theme")
 
         val corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }
     }
@@ -34,6 +35,16 @@ class DataStoreCredentialsRepository(
 
     override val apiKey: Flow<String?> = preferences.map { preferences ->
         preferences[API_KEY]
+    }
+
+    override val theme: Flow<String?> = preferences.map { preferences ->
+        preferences[THEME] ?: "SYSTEM"
+    }
+
+    override suspend fun saveTheme(theme: String) {
+        edit(errorMessage = "Failed to save Theme") { preferences ->
+            preferences[THEME] = theme
+        }
     }
 
     override suspend fun saveAPIKey(apiKey: String) =

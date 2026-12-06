@@ -2,7 +2,6 @@ package com.example.droidmentor
 
 import android.content.ClipboardManager
 import com.example.droidmentor.core.repositoriesinterfaces.ChatRepositoryInterface
-import com.example.droidmentor.core.repositoriesinterfaces.CredentialsRepositoryInterface
 import com.example.droidmentor.core.repositoriesinterfaces.MsgRepositoryInterface
 import com.example.droidmentor.core.repositoriesinterfaces.SettingsRepositoryInterface
 import com.example.droidmentor.core.servicesinterface.AiServicesInterface
@@ -12,8 +11,6 @@ interface DependenciesContainer {
 
     val chatRepository: ChatRepositoryInterface
 
-    val settingsRepository: SettingsRepositoryInterface
-
     val msgRepository: MsgRepositoryInterface
 
     val geminiRepository: GeminiRepository
@@ -22,5 +19,5 @@ interface DependenciesContainer {
 
     val aiService : AiServicesInterface
 
-    val credentialsRepository : CredentialsRepositoryInterface
+    val settingsRepository : SettingsRepositoryInterface
 }

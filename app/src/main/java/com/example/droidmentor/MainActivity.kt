@@ -13,8 +13,6 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
@@ -22,7 +20,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.droidmentor.core.domain.Chat
 import com.example.droidmentor.ui.screens.About
 import com.example.droidmentor.ui.screens.AllChats
 import com.example.droidmentor.ui.screens.ChatScreen
@@ -45,7 +42,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            DroidMentorTheme {
+            DroidMentorTheme(
+                dependencies.settingsRepository
+            ) {
                 val navController = rememberNavController()
 
                 /*
@@ -207,7 +206,7 @@ class MainActivity : ComponentActivity() {
                         Settings(
                             viewModel = viewModel(
                                 factory = SettingsViewModel.factory(
-                                    credentialsRepository = dependencies.credentialsRepository,
+                                    settingsRepository = dependencies.settingsRepository,
                                     aiService = dependencies.aiService
                                 )
                             ),
