@@ -16,4 +16,7 @@ interface MsgDao {
 
     @Query("DELETE FROM msg WHERE id IN (:msgIds)")
     suspend fun deleteMsgs(msgIds: List<String>)
+
+    @Query("SELECT * FROM msg WHERE chatId = :chatId ORDER BY chat_order DESC LIMIT 1")
+    suspend fun getLastMsg(chatId: String): MsgEntity
 }

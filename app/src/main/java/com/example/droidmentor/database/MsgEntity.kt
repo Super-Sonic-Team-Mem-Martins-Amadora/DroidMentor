@@ -28,7 +28,7 @@ data class MsgEntity(
     val id: String,
     @ColumnInfo(name = "chatId")
     val chatId: String,
-    @ColumnInfo(name = "order")
+    @ColumnInfo(name = "chat_order")
     val order: Int,
     @ColumnInfo(name = "content")
     val content: String,

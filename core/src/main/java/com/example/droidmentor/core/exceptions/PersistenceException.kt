@@ -1,4 +1,4 @@
-package com.example.droidmentor.database
+package com.example.droidmentor.core.exceptions
 
 /**
  * Base class for exceptions related to data persistence.

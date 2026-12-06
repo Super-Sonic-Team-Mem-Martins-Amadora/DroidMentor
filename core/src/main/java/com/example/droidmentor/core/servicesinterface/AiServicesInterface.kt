@@ -1,5 +1,9 @@
 package com.example.droidmentor.core.servicesinterface
 
 interface AiServicesInterface {
-    fun checkAPIKey(apiKey : String) : Boolean
+    suspend fun checkAPIKey(apiKey : String) : Boolean
+
+    suspend fun sendMsg(chat: String, input: String): String
+
+    fun getModels(): Set<String>
 }

@@ -9,6 +9,8 @@ interface MsgRepositoryInterface {
 
     suspend fun addMsg(msg: Msg)
 
+    suspend fun getLastMsg(chatId: String): Msg
+
     suspend fun deleteMsgs(msgIds: List<String>)
 
 }

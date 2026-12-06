@@ -4,36 +4,32 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.HttpRequestRetry
 import io.ktor.client.plugins.HttpTimeout
-import io.ktor.client.plugins.api.ClientPlugin
-import io.ktor.client.plugins.api.Send
-import io.ktor.client.plugins.api.createClientPlugin
-import io.ktor.http.HttpStatusCode
-import kotlinx.io.IOException
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.serialization.json.Json
+import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
 
 // Maximum retries to complete a request
-const val MAX_RETRIES = 3
+private const val MAX_RETRIES = 3
 
-const val CONNECT_TIMEOUT = 10000L
+private const val CONNECT_TIMEOUT = 10000L
 
-const val REQUEST_TIMEOUT = 15000L
+private const val REQUEST_TIMEOUT = 60000L
 
 fun createGeminiHttpClient(
     engine: HttpClientEngine,
-    throttle: RequestThrottle // DISCUTIR O THROTTLE PARAMETERS
 ): HttpClient = HttpClient(engine) {
 
-    // exceptions enable when receiving a 3xx,4xx,5xx status code
+    // exceptions disable when receiving a 3xx,4xx,5xx status code
     expectSuccess = false
 
     // repeats a request when is failed
     install(HttpRequestRetry) {
-        // tries 3 more times to do the request if it's between a 500 and 599 or 429
-        retryIf(MAX_RETRIES) { _, response ->
-            response.status.value in 500..599 || response.status == HttpStatusCode.TooManyRequests // 429
-        }
+        // tries 3 more times to do the request if it's between a 500 and 599
+        retryIf(MAX_RETRIES) { _, response -> response.status.value in 500..599 }
         // tries 3 more times to do the request when there are exceptions (e.g. network error)
-        retryOnExceptionIf(MAX_RETRIES) { requestBuilder, error ->
+        retryOnExceptionIf(MAX_RETRIES) { _, error ->
                 error.isNetworkError()
         }
         /*
@@ -51,26 +47,22 @@ fun createGeminiHttpClient(
         connectTimeoutMillis = CONNECT_TIMEOUT
         // max request time between a request and a response
         requestTimeoutMillis = REQUEST_TIMEOUT
+        // max time that no bytes are sent by the server
+        socketTimeoutMillis = REQUEST_TIMEOUT
     }
 
-    install(throttling(throttle))
+    install(ContentNegotiation) {
+        json(
+            Json {
+                // ignore unknown fields that are not in the data class
+                ignoreUnknownKeys = true
+                // if a parameter nullable is null then omits from the request
+                explicitNulls = false
+            }
+        )
+    }
 
 }
-
-/*
-* Function to create a plugin in ktor to before the request is sent we check if
-* the request matches the window and max requests provided for the RequestThrottle, then
-* if it's possible proceed to execute the request
-* This only works for rate per limit(RPD) and not rate per day(RPD) or tokens per minute (TPM)
-* */
-private fun throttling(throttle: RequestThrottle): ClientPlugin<Unit> =
-    createClientPlugin("GeminiThrottling") {
-        on(Send) { request ->
-            // no need to check if the request is to gemini since is the only requests that the client will do
-            throttle.acquire()
-            proceed(request)
-        }
-    }
 
 /*
 * This function checks if the throwable was a network error or not (most of the

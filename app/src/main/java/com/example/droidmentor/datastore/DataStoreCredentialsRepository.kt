@@ -9,7 +9,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.example.droidmentor.core.repositoriesinterfaces.SettingsRepositoryInterface
-import com.example.droidmentor.database.UnrecoverablePersistenceException
+import com.example.droidmentor.core.exceptions.UnrecoverablePersistenceException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
