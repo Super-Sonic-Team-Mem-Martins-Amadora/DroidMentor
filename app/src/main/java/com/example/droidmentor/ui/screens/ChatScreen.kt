@@ -16,12 +16,12 @@ fun ChatScreen(
         is ChatScreenState.Error -> ErrorScreen(currentState.error, viewModel::onRetry)
         else -> ChatScreenView(
             state = currentState,
-            ball = viewModel::ballGet,
             bClick = viewModel::ballClick,
             onSend = viewModel::sendMessage,
             onCopy = viewModel::copyText,
             getMessage = viewModel::getUserMessage,
             onValueChangedMessage = viewModel::onValueChangeMessage,
+            ball = viewModel.ball.collectAsStateWithLifecycle().value,
             onRefresh = viewModel::refresh,
             onOpenSidebar = onOpenSidebar
         )

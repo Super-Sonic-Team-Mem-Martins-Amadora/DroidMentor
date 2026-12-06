@@ -52,12 +52,13 @@ import com.example.droidmentor.ui.theme.comicSansFamily
 import com.example.droidmentor.ui.viewmodels.viewmodelstates.ChatScreenState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.random.Random
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun ChatScreenView(
     state: ChatScreenState,
-    ball: () -> Boolean = { false },
+    ball: Boolean = false,
     bClick: () -> Unit = {},
     onSend: (String) -> Unit = {},
     onCopy: (name: String, content: String) -> Unit = {_, _ -> },
@@ -66,6 +67,7 @@ fun ChatScreenView(
     onRefresh: (String) -> Unit = {},
     onOpenSidebar: () -> Unit = {}
 ) {
+    val chattingDisabled = state is ChatScreenState.Chatting && !state.chatting
 
     val logosAlpha by animateFloatAsState(
         targetValue = if (state == ChatScreenState.NewChat) 1f else 0f,
@@ -119,7 +121,7 @@ fun ChatScreenView(
                     onClick = onOpenSidebar
                 )
             },
-            icon = if (-(logosAlpha - 1f) != 0f) logo else null,
+            icon = if (state != ChatScreenState.NewChat) logo else null,
             modifier = Modifier.padding(top = 20.dp).padding(horizontal = 20.dp)
         )
     }
@@ -141,8 +143,25 @@ fun ChatScreenView(
                 is ChatScreenState.NewChat -> Unit
                 is ChatScreenState.Error -> Unit
                 is ChatScreenState.Chatting -> {
+                    val msgs: List<Msg> = if (!state.chatting) {
+                        state.messages
+                            .toMutableList()
+                            .also {
+                                it.add(
+                                    Msg(
+                                        id = "loading",
+                                        chatId = state.chat.id,
+                                        order = state.messages.size + 1,
+                                        content = "...",
+                                        isUser = false
+                                    )
+                                )
+                            }
+                    } else {
+                        state.messages
+                    }
                     Conversation(
-                        state.messages,
+                        msgs,
                         ai = state.ai,
                         author = state.author,
                         onRefresh = { id ->
@@ -188,18 +207,18 @@ fun ChatScreenView(
                             label = {
                                 Box {
                                     Text(
-                                        text = if (ball()) "8Ball" else "DroidMentor",
+                                        text = if (ball) "8Ball" else "DroidMentor",
                                         style = TextStyle(
                                             color = MaterialTheme.colorScheme.primaryContainer,
                                             fontFamily = comicSansFamily,
                                             fontWeight = FontWeight.Bold,
-                                            fontSize = 52.sp,
+                                            fontSize = if (ball) 100.sp else 52.sp,
                                             lineHeight = 24.sp,
                                             letterSpacing = 0.5.sp
                                         ),
                                     )
                                     Text(
-                                        text = if (ball()) "8Ball" else "DroidMentor",
+                                        text = if (ball) "8Ball" else "DroidMentor",
                                         style = TextStyle(
                                             color = MaterialTheme.colorScheme.primary,
                                             drawStyle = Stroke(
@@ -207,7 +226,7 @@ fun ChatScreenView(
                                             ),
                                             fontFamily = comicSansFamily,
                                             fontWeight = FontWeight.Bold,
-                                            fontSize = 52.sp,
+                                            fontSize = if (ball) 100.sp else 52.sp,
                                             lineHeight = 24.sp,
                                             letterSpacing = 0.5.sp
                                         ),
@@ -226,6 +245,7 @@ fun ChatScreenView(
                 onValueChanged = onValueChangedMessage,
                 placeholder = if (state is ChatScreenState.NewChat) inputPlaceholder else null,
                 initialValue = getMessage(),
+                disabled = chattingDisabled,
                 modifier = Modifier
                     .padding(15.dp)
                     .height(90.dp)
@@ -270,31 +290,75 @@ class ChatViewPreviews {
     )
 
     private val authors = listOf(
-        ChatUser("Sonic", "sonic", "#") to 50,
-        ChatUser("Miles “Tails”", "tails", "") to 30,
-        ChatUser("Amy", "amy", "") to 10,
-        ChatUser("Knuckles", "knuckles", "") to 10
+        ChatUser(
+            "Sonic",
+            R.drawable.sonic,
+            Color(0xFF0065AD)
+        ) to 50,
+        ChatUser(
+            "Miles “Tails”",
+            R.drawable.tails,
+            Color(0xFFFAA61A)
+        ) to 30,
+        ChatUser(
+            "Amy",
+            R.drawable.amy,
+            Color(0xFFEA94B9)
+        ) to 10,
+        ChatUser(
+            "Knuckles",
+            R.drawable.knuckles,
+            Color(0xFFED1A3B)
+        ) to 10
     )
 
     private val ais = listOf(
-        ChatUser("Shadow", "shadow", "") to 45,
-        ChatUser("AI", "shadow", "") to 25,
-        ChatUser("Gemini", "shadow", "") to 15,
-        ChatUser("Claude", "shadow", "") to 5,
-        ChatUser("Metal Sonic", "shadow", "") to 5,
-        ChatUser("Vector", "shadow", "") to 2,
-        ChatUser("Blaze", "shadow", "") to 2,
-        ChatUser("Silver", "shadow", "") to 1
+        ChatUser(
+            "Shadow",
+            R.drawable.shadow,
+        ) to 45,
+        ChatUser(
+            "Gemini",
+            R.drawable.gemini,
+            Color(0xFF3E8EFF)
+        ) to 19,
+        ChatUser(
+            "Claude",
+            R.drawable.claude,
+            Color(0xFFD97757)
+        ) to 15,
+        ChatUser(
+            "Metal Sonic",
+            R.drawable.metal,
+            Color(0xFF005BAA)
+        ) to 5,
+        ChatUser(
+            "Vector",
+            R.drawable.vector,
+            Color(0xFF0DB14B)
+        ) to 5,
+        ChatUser(
+            "Blaze",
+            R.drawable.blaze,
+            Color(0xFFB19ACA)
+        ) to 5,
+        ChatUser(
+            "Silver",
+            R.drawable.silver,
+            Color(0xFFB3CCC8)
+        ) to 5,
+        ChatUser(
+            "SHAI",
+            R.drawable.shai,
+        ) to 1,
     )
 
-    fun <T> getUser(id: T, names: List<Pair<ChatUser, Int>>): ChatUser {
+    private fun getUser(roll: Int, names: List<Pair<ChatUser, Int>>): ChatUser {
         require(names.sumOf { it.second } == 100)
-        val random = Math.floorMod(id.hashCode(), 100)
-
         var cumulative = 0
         return names.first { (_, probability) ->
             cumulative += probability
-            random < cumulative
+            roll < cumulative
         }.first
     }
 
@@ -328,12 +392,13 @@ class ChatViewPreviews {
     @Composable
     fun ChatScreenPreview() {
         val chat = getPreviewChat()
+        val rng = Random(chat.id.hashCode())
         return PreviewOf(
             ChatScreenState.Chatting(
                 chat = chat,
                 messages = getPreviewMsgs(chat.id),
-                ai = getUser(chat.id, ais),
-                author = getUser(chat.id, authors),
+                ai = getUser(rng.nextInt(100), ais),
+                author = getUser(rng.nextInt(100), authors),
                 chatting = true
             )
         )
@@ -343,13 +408,14 @@ class ChatViewPreviews {
     @Composable
     fun ChattingWaitingScreenPreview() {
         val chat = getPreviewChat()
+        val rng = Random(chat.id.hashCode())
         val msgs = getPreviewMsgs(chat.id)
         return PreviewOf(
             ChatScreenState.Chatting(
                 chat = chat,
                 messages = msgs.subList(0, msgs.size-1),
-                ai = getUser(chat.id, ais),
-                author = getUser(chat.id, authors),
+                ai = getUser(rng.nextInt(100), ais),
+                author = getUser(rng.nextInt(100), authors),
                 chatting = false
             )
         )
@@ -371,13 +437,11 @@ class ChatViewPreviews {
                     messages = msgs,
                     ai = ChatUser(
                         name = "8Ball",
-                        resourceName = "ball",
-                        colorHex = "#000000"
+                        resource = R.drawable.ball,
                     ),
                     author = ChatUser(
                         name = "User",
-                        resourceName = "tails",
-                        colorHex = "#000000"
+                        resource = R.drawable.tails,
                     ),
                     chatting = true
                 ),

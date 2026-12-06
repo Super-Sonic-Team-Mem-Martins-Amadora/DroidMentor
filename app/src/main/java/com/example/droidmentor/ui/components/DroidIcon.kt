@@ -30,7 +30,7 @@ fun DroidIcon(
 
 @Preview(showBackground = true)
 @Composable
-fun DroidIconPreview(){
+fun DroidIconPreview() {
     PreviewBox {
         DroidIcon(
             iconFile = R.drawable.logo,

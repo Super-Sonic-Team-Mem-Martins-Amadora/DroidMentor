@@ -52,6 +52,7 @@ fun ChatInput(
     onSend: (String) -> Unit = {},
     onValueChanged: (String) -> Unit = {},
     initialValue: String = "",
+    disabled: Boolean = false,
     placeholder: @Composable (() -> Unit)? = null,
 ) {
     var chatInput by remember { mutableStateOf(initialValue) }
@@ -65,6 +66,7 @@ fun ChatInput(
     Surface(
         shape = RoundedCornerShape(15.dp),
         border = BorderStroke(3.dp, color = MaterialTheme.colorScheme.primary),
+        color = if (disabled) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.surface,
         modifier = modifier
     ) {
         Row(
@@ -78,13 +80,16 @@ fun ChatInput(
                     chatInput = it
                     onValueChanged(it)
                 },
-
+                enabled = !disabled,
                 textStyle = MaterialTheme.typography.bodyMedium,
                 colors = TextFieldDefaults.colors(
                     focusedIndicatorColor = Color.Transparent,
                     unfocusedIndicatorColor = Color.Transparent,
+                    disabledIndicatorColor = Color.Transparent,
+
                     focusedContainerColor = Color.Transparent,
                     unfocusedContainerColor = Color.Transparent,
+                    disabledContainerColor = Color.Transparent,
                 ),
                 modifier = Modifier.fillMaxWidth().weight(0.8f)
             )
@@ -96,6 +101,7 @@ fun ChatInput(
                         .aspectRatio(1f)
                         .weight(0.2f)
                         .graphicsLayer(alpha = sendAlpha),
+                    enabled = !disabled,
                     contentPadding = PaddingValues(5.dp),
                     onClick = {
                         onSend(chatInput)
@@ -121,6 +127,28 @@ fun ChatInputPreview() {
     PreviewBox {
         ChatInput(
             modifier = Modifier.height(90.dp).fillMaxWidth()
+        )
+    }
+}
+
+@Preview
+@Composable
+fun ChatInputTextPreview() {
+    PreviewBox {
+        ChatInput(
+            modifier = Modifier.height(90.dp).fillMaxWidth(),
+            initialValue = "Hiiii"
+        )
+    }
+}
+
+@Preview
+@Composable
+fun ChatInputDisabledPreview() {
+    PreviewBox {
+        ChatInput(
+            modifier = Modifier.height(90.dp).fillMaxWidth(),
+            disabled = true
         )
     }
 }

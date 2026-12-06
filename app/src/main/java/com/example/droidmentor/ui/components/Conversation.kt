@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.droidmentor.ChatUser
+import com.example.droidmentor.R
 import com.example.droidmentor.core.domain.Chat
 import com.example.droidmentor.core.domain.Msg
 import java.time.LocalDateTime
@@ -32,7 +33,7 @@ fun Conversation(
     author: ChatUser? = null,
     onRefresh: (String) -> Unit = {},
     onCopy: (String) -> Unit = {},
-    canCopy: (Msg) -> Boolean = { false },
+    canCopy: (Msg) -> Boolean = { !it.isUser },
     bottom: (@Composable () -> Unit)? = null,
 ) {
     val lazylistState = rememberLazyListState()
@@ -46,8 +47,10 @@ fun Conversation(
             reverseLayout = true,
             state = lazylistState
         ) {
-            item {
-                bottom?.invoke()
+            if (messages.isNotEmpty()) {
+                item {
+                    bottom?.invoke()
+                }
             }
             items(
                 items = messages.reversed(),
@@ -67,6 +70,7 @@ fun Conversation(
                         onCopy = {
                             if (!msg.isUser) onCopy(msg.content)
                         },
+                        isLoading = msg.id == "loading",
                         modifier = Modifier.align(if (msg.isUser) Alignment.CenterEnd else Alignment.CenterStart)
                     )
                 }
@@ -125,7 +129,15 @@ fun ConversationPreview() {
                         chatId = "chatId"
                     ))
                 }
-            } as MutableList<Msg>
+            } as MutableList<Msg>,
+            ai = ChatUser(
+                name = "Ai",
+                resource = R.drawable.shadow,
+            ),
+            author = ChatUser(
+                name = "User",
+                resource = R.drawable.sonic,
+            ),
         )
     }
 }

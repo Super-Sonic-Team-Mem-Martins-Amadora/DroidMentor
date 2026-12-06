@@ -3,6 +3,7 @@ package com.example.droidmentor.ui.viewmodels
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.util.Log
+import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -12,6 +13,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.droidmentor.ChatUser
 import com.example.droidmentor.Navigation
+import com.example.droidmentor.R
 import com.example.droidmentor.core.domain.Chat
 import com.example.droidmentor.core.domain.Msg
 import com.example.droidmentor.core.repositoriesinterfaces.ChatRepositoryInterface
@@ -34,6 +36,7 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.random.Random
 import kotlin.time.Duration.Companion.milliseconds
 
 class ChatViewModel(
@@ -44,11 +47,7 @@ class ChatViewModel(
 ) : ViewModel() {
 
     //private val chatId = savedStateHandle.getStateFlow<String?>(Navigation.CHAT_ID_KEY, null)
-    private val ball = savedStateHandle.getStateFlow(BALL_KEY, false)
-
-    fun ballGet(): Boolean {
-        return ball.value
-    }
+    val ball = savedStateHandle.getStateFlow(BALL_KEY, false)
 
     private sealed class Trigger {
 
@@ -86,7 +85,7 @@ class ChatViewModel(
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = ChatScreenState.LoadingChat
+            initialValue = savedStateHandle.get<String>(Navigation.CHAT_ID_KEY)?.let { ChatScreenState.LoadingChat } ?: ChatScreenState.NewChat
         )
 
     private fun getChattingFlow(trigger: Trigger, chatId: String): Flow<ChatScreenState> =
@@ -95,19 +94,30 @@ class ChatViewModel(
             chatRepository.getChatFlow(chatId),
             chattingState
         ) { msgs, chat, chatting ->
+            val rng = Random(chatId.hashCode())
+            val authorRoll = rng.nextInt(100)
+            val aiRoll = rng.nextInt(100)
+            val ballRoll = rng.nextInt(100)
+
+            if (chattingState.value == ChattingState.Waiting) {
+                Log.e("HEYYYYY", "HEREEEEEE")
+            }
+            if (chattingState.value == ChattingState.Chatting) {
+                Log.e("HEYYYYY", "CHATTING")
+            }
+
             ChatScreenState.Chatting(
                 chat = chat,
                 messages = msgs,
                 ai = if (chat.ball) {
                     ChatUser(
                         name = "8Ball",
-                        resourceName = "ball",
-                        colorHex = "#000000"
+                        resource = if (ballRoll > 50) R.drawable.ball else R.drawable.eight,
                     )
                 } else {
-                    getUser(chatId, ais)
+                    getUser(aiRoll, ais)
                 },
-                author = getUser(chatId, authors),
+                author = getUser(authorRoll, authors),
                 chatting = chatting == ChattingState.Chatting
             ) as ChatScreenState
         }
@@ -159,10 +169,9 @@ class ChatViewModel(
         viewModelScope.launch {
             if (state.value is ChatScreenState.NewChat) createChat()
 
-            savedStateHandle.remove<String>(MESSAGE_KEY)
-
             val current = state.value
-            if (current is ChatScreenState.Chatting) {
+            // maybe in the future allow the user to sned messages while waiting idk
+            if (current is ChatScreenState.Chatting && current.chatting) {
                 chattingState.value = ChattingState.Waiting
                 try {
                     val reply = if (current.chat.ball) eightBall else replyAi
@@ -195,6 +204,9 @@ class ChatViewModel(
                 isUser = true
             )
         )
+
+        savedStateHandle.remove<String>(MESSAGE_KEY)
+
         val reply = replyFun(message)
         msgRepository.addMsg(
             Msg(
@@ -242,14 +254,12 @@ class ChatViewModel(
         }
     }
 
-    fun <T> getUser(id: T, names: List<Pair<ChatUser, Int>>): ChatUser {
+    private fun getUser(roll: Int, names: List<Pair<ChatUser, Int>>): ChatUser {
         require(names.sumOf { it.second } == 100)
-        val random = Math.floorMod(id.hashCode(), 100)
-
         var cumulative = 0
         return names.first { (_, probability) ->
             cumulative += probability
-            random < cumulative
+            roll < cumulative
         }.first
     }
 
@@ -258,23 +268,71 @@ class ChatViewModel(
         const val BALL_KEY = "ball"
 
         private val authors = listOf(
-            ChatUser("Sonic", "sonic", "#") to 50,
-            ChatUser("Miles “Tails”", "tails", "") to 30,
-            ChatUser("Amy", "amy", "") to 10,
-            ChatUser("Knuckles", "knuckles", "") to 10
+            ChatUser(
+                "Sonic",
+                R.drawable.sonic,
+                Color(0xFF0065AD)
+            ) to 50,
+            ChatUser(
+                "Miles “Tails”",
+                R.drawable.tails,
+                Color(0xFFFAA61A)
+            ) to 30,
+            ChatUser(
+                "Amy",
+                R.drawable.amy,
+                Color(0xFFEA94B9)
+            ) to 10,
+            ChatUser(
+                "Knuckles",
+                R.drawable.knuckles,
+                Color(0xFFED1A3B)
+            ) to 10
         )
 
-        private val aiMSG = listOf("Reply hazy try again.", "Ask again later.", "Better not tell you now.", "Cannot predict now.", "Go for it!", "You will have to wait.", "Ask again later.", "Concentrate and ask again.", "Never going to happen!", "The odds of that happening are pretty slim.", "My reply is no.", "My sources say no.", "Very doubtful.", "No.", "I have no response for that question...", "Why would I tell you?", "Forget about it.", "Don't bet on it.", "Who knows?", "Without a doubt.", "You may rely on it.", "Outlook good.", "Probably.", "Most likely.", "This is not the Ai you're looking for ༼ﾉ۞⌂۞༽ﾉ", "There's a pretty good chance.", "No, don't even think about.", "Yes, in due time.", "It is certain.", "Signs point to yes.", "Yes definitely.", "As I see it, yes.", "Yes.", "Signs point to yes.")
+        private val aiMSG = listOf("Reply hazy try again.", "Ask again later.", "Better not tell you now.", "Cannot predict now.", "Go for it!", "You will have to wait.", "Ask again later.", "Concentrate and ask again.", "Never going to happen!", "The odds of that happening are pretty slim.", "My reply is no.", "My sources say no.", "Very doubtful.", "No.", "I have no response for that question...", "Why would I tell you?", "Forget about it.", "Don't bet on it.", "Who knows?", "Without a doubt.", "You may rely on it.", "Outlook good.", "Probably.", "Most likely.", "This is not the Ai you're looking for\n༼ﾉ۞⌂۞༽ﾉ", "There's a pretty good chance.", "No, don't even think about.", "Yes, in due time.", "It is certain.", "Signs point to yes.", "Yes definitely.", "As I see it, yes.", "Yes.", "Signs point to yes.")
 
         private val ais = listOf(
-            ChatUser("Shadow", "shadow", "") to 45,
-            ChatUser("AI", "shadow", "") to 25,
-            ChatUser("Gemini", "shadow", "") to 15,
-            ChatUser("Claude", "shadow", "") to 5,
-            ChatUser("Metal Sonic", "shadow", "") to 5,
-            ChatUser("Vector", "shadow", "") to 2,
-            ChatUser("Blaze", "shadow", "") to 2,
-            ChatUser("Silver", "shadow", "") to 1
+            ChatUser(
+                "Shadow",
+                R.drawable.shadow,
+            ) to 50,
+            ChatUser(
+                "Gemini",
+                R.drawable.gemini,
+                Color(0xFF3E8EFF),
+                outlineColor = Color.Transparent
+            ) to 19,
+            ChatUser(
+                "Claude",
+                R.drawable.claude,
+                Color(0xFFD97757),
+                Color(0xFFD97757)
+            ) to 10,
+            ChatUser(
+                "Metal Sonic",
+                R.drawable.metal,
+                Color(0xFF005BAA)
+            ) to 5,
+            ChatUser(
+                "Vector",
+                R.drawable.vector,
+                Color(0xFF0DB14B)
+            ) to 5,
+            ChatUser(
+                "Blaze",
+                R.drawable.blaze,
+                Color(0xFFB19ACA)
+            ) to 5,
+            ChatUser(
+                "Silver",
+                R.drawable.silver,
+                Color(0xFFB3CCC8)
+            ) to 5,
+            ChatUser(
+                "SHAI",
+                R.drawable.shai,
+            ) to 1,
         )
 
         fun factory(
