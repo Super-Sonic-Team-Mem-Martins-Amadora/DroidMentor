@@ -19,8 +19,6 @@ data class ChatEntity (
     val createdDate: LocalDateTime,
     @ColumnInfo(name = "lastDateModified")
     val lastDateModified: LocalDateTime,
-    @ColumnInfo(name = "ball")
-    val ball: Boolean,
     @ColumnInfo(name = "model")
     val model: String
 )
@@ -30,7 +28,6 @@ fun ChatEntity.toChat(): Chat = Chat(
     title = title,
     createdDate = createdDate,
     lastDateModified = lastDateModified,
-    ball = ball,
     model = model
 )
 
@@ -39,6 +36,5 @@ fun Chat.toEntity(): ChatEntity = ChatEntity(
     title = title,
     createdDate = createdDate,
     lastDateModified = lastDateModified,
-    ball = ball,
     model = model
 )

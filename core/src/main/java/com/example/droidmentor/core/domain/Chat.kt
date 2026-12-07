@@ -8,8 +8,7 @@ data class Chat(
     val title: String,
     val createdDate: LocalDateTime = LocalDateTime.now(),
     val lastDateModified: LocalDateTime = createdDate,
-    val model: String,
-    val ball: Boolean = false
+    val model: String
 ){
     init {
         require(createdDate <= lastDateModified) {
