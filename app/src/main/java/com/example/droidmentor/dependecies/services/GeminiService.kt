@@ -24,7 +24,7 @@ class GeminiService(
 
     override suspend fun sendMsg(chat: Chat, input: String): String {
         val lastMsgAi = msgRepository.getLastMsgAi(chat.id)
-        val interaction = geminiRepository.getInteractionId(lastMsgAi.id)
+        val interaction = if (lastMsgAi != null) geminiRepository.getInteractionId(lastMsgAi.id) else null
         val requestBody = GeminiRequest(
             model = chat.model,
             input = input,

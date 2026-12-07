@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.droidmentor.ChatAlert
 import com.example.droidmentor.R
 import com.example.droidmentor.core.domain.Chat
 import com.example.droidmentor.ui.components.ChatList
@@ -37,12 +38,14 @@ import com.example.droidmentor.ui.components.SearchInput
 import com.example.droidmentor.ui.components.headerSize
 import com.example.droidmentor.ui.theme.DroidMentorTheme
 import com.example.droidmentor.ui.viewmodels.viewmodelstates.AllChatsState
+import kotlinx.coroutines.flow.StateFlow
 import java.time.LocalDateTime
 
 @Composable
 fun AllChatsScreenView(
     state: AllChatsState,
     lazyListState: LazyListState,
+    errorState: ChatAlert? = null,
     onOpenSidebar: () -> Unit = {},
     onOpenNewChat: () -> Unit = {},
     onOpenChat: (String) -> Unit = {},

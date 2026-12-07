@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.droidmentor.ChatAlert
 import com.example.droidmentor.R
 import com.example.droidmentor.core.domain.Chat
 import com.example.droidmentor.ui.components.ChatList
@@ -47,6 +48,7 @@ import java.time.LocalDateTime
 fun SidebarScreenView(
     state: SidebarState,
     lazyListState: LazyListState,
+    errorState: ChatAlert? = null,
     onCloseSidebar: () -> Unit = {},
     onOpenNewChat: () -> Unit = {},
     onOpenSettings: () -> Unit = {},

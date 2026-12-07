@@ -19,6 +19,8 @@ fun Sidebar(
 ){
     val currentState = viewModel.state.collectAsStateWithLifecycle().value
 
+    val errorState = viewModel.alerts.collectAsStateWithLifecycle().value
+
     val lazyListState = rememberLazyListState()
 
     when(currentState) {
@@ -26,6 +28,7 @@ fun Sidebar(
         else -> SidebarScreenView(
             currentState,
             lazyListState,
+            errorState,
             onCloseSidebar,
             onOpenNewChat,
             onOpenSettings,

@@ -1,19 +1,21 @@
 package com.example.droidmentor.ui.viewmodels
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.droidmentor.ChatAlert
 import com.example.droidmentor.core.domain.Chat
 import com.example.droidmentor.core.exceptions.PersistenceException
 import com.example.droidmentor.core.repositoriesinterfaces.ChatRepositoryInterface
 import com.example.droidmentor.ui.viewmodels.viewmodelstates.AllChatsState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -30,6 +32,10 @@ class AllChatsViewModel(
     private enum class Trigger { Start, Retry }
 
     private val triggers = MutableSharedFlow<Trigger>(extraBufferCapacity = 1)
+
+    private val _alerts = MutableStateFlow<ChatAlert?>(null)
+
+    val alerts = _alerts.asStateFlow()
 
     val state: StateFlow<AllChatsState> = triggers
         .onStart { emit(Trigger.Start) }
@@ -56,7 +62,7 @@ class AllChatsViewModel(
             try {
                 chatRepository.changeTitle(chatId,title)
             } catch (e: PersistenceException) {
-                Log.e("AllChatsViewModel","Error in DB",e)
+                _alerts.emit(ChatAlert("Error while Saving the Title!", "An error occurred when trying to save change the Title"))
             } catch (e: CancellationException) {
                 throw e
             }
@@ -69,7 +75,7 @@ class AllChatsViewModel(
             try {
                 chatRepository.deleteChat(chatId)
             } catch (e: PersistenceException) {
-                Log.e("AllChatsViewModel","Error in DB",e)
+                _alerts.emit(ChatAlert("Error while Deleting the Chat!", "An error occurred when trying to delete the Chat"))
             } catch (e: CancellationException) {
                 throw e
             }

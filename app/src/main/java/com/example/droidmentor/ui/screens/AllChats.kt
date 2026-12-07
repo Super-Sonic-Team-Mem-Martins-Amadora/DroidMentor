@@ -17,6 +17,8 @@ fun AllChats(
 ){
     val currentState = viewModel.state.collectAsStateWithLifecycle().value
 
+    val errorState = viewModel.alerts.collectAsStateWithLifecycle().value
+
     val lazyListState = rememberLazyListState()
 
     when(currentState) {
@@ -24,6 +26,7 @@ fun AllChats(
         else -> AllChatsScreenView(
             currentState,
             lazyListState,
+            errorState,
             onOpenSidebar,
             onOpenNewChat,
             onOpenChat,
