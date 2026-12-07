@@ -48,5 +48,8 @@ class UnexpectedServiceException(message: String? = null, cause: Throwable? = nu
 class DailyRateLimitExceededException(message: String? = null, cause: Throwable? = null) :
     AiServiceException(message, cause)
 
+/**
+ * Thrown when the Gemini did not answer properly
+ */
 class NoMessageGenerated(message: String? = null, cause: Throwable? = null) :
     AiServiceException(message, cause)

@@ -8,4 +8,6 @@ interface AiServicesInterface {
     suspend fun sendMsg(chat: Chat, input: String): String
 
     fun getModels(): Set<String>
+
+    fun getDefaultModel(): String
 }

@@ -52,6 +52,8 @@ fun SidebarScreenView(
     onOpenSettings: () -> Unit = {},
     onOpenAllChats: () -> Unit = {},
     onOpenChat: (String) -> Unit = {},
+    editFunction: (String,String) -> Unit = {_,_ -> },
+    deleteFunction: (String) -> Unit = {}
 ){
 
     val header = @Composable {
@@ -129,6 +131,8 @@ fun SidebarScreenView(
                 when(state) {
                     is SidebarState.Content -> {
                         ChatList(
+                            editFunction = editFunction,
+                            deleteFunction = deleteFunction,
                             chatList = state.chatList,
                             lazyListState = lazyListState,
                             modifier = Modifier.fillMaxSize(),

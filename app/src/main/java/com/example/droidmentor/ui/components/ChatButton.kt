@@ -63,7 +63,6 @@ fun ChatButton(
         shape = RoundedCornerShape(10.dp),
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
         modifier = modifier
-            .fillMaxWidth()
     ){
         Row(
             modifier = Modifier.fillMaxWidth(),

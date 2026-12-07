@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SidebarViewModel (
@@ -45,6 +46,18 @@ class SidebarViewModel (
     fun onRetry() {
         if (state.value is SidebarState.Error)
             triggers.tryEmit(Trigger.Retry)
+    }
+
+    fun editTitle(title:String, chatId: String) {
+        viewModelScope.launch {
+            chatRepository.changeTitle(chatId,title)
+        }
+    }
+
+    fun deleteChat(chatId: String) {
+        viewModelScope.launch {
+            chatRepository.deleteChat(chatId)
+        }
     }
 
     companion object {

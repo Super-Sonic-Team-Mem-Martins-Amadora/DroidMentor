@@ -34,6 +34,7 @@ fun DroidButton(
     modifier: Modifier = Modifier,
     alignLeft : Boolean = false,
     border : BorderStroke? = null,
+    color: Color = MaterialTheme.colorScheme.tertiaryContainer,
     enabled: Boolean = true,
     icon: @Composable (() -> Unit)? = null,
 ){
@@ -42,7 +43,7 @@ fun DroidButton(
         enabled = enabled,
         modifier = modifier,
         shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.tertiaryContainer,
+        color = color,
         border = border ?: BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Row(

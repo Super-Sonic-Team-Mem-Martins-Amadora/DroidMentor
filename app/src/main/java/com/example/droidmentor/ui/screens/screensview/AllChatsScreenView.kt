@@ -45,7 +45,9 @@ fun AllChatsScreenView(
     lazyListState: LazyListState,
     onOpenSidebar: () -> Unit = {},
     onOpenNewChat: () -> Unit = {},
-    onOpenChat: (String) -> Unit = {}
+    onOpenChat: (String) -> Unit = {},
+    editFunction: (String, String) -> Unit = {_,_ -> },
+    deleteFunction: (String) -> Unit = {}
 ){
     when (state) {
         is AllChatsState.Content -> {
@@ -66,6 +68,8 @@ fun AllChatsScreenView(
                 {
                     ChatList(
                         chatList = filteredList,
+                        editFunction = editFunction,
+                        deleteFunction = deleteFunction,
                         lazyListState = lazyListState,
                         modifier = Modifier.fillMaxWidth(),
                         withTimestamp = true,

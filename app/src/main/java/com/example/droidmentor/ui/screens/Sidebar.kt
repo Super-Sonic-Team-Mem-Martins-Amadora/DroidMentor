@@ -30,7 +30,9 @@ fun Sidebar(
             onOpenNewChat,
             onOpenSettings,
             onOpenAllChats,
-            onOpenChat
+            onOpenChat,
+            viewModel::editTitle,
+            viewModel::deleteChat
         )
     }
 

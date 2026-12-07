@@ -26,7 +26,9 @@ fun AllChats(
             lazyListState,
             onOpenSidebar,
             onOpenNewChat,
-            onOpenChat
+            onOpenChat,
+            viewModel::editTitle,
+            viewModel::deleteChat
         )
     }
 

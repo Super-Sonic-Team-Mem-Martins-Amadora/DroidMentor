@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
@@ -14,6 +15,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -29,6 +33,8 @@ import java.time.LocalDateTime
 fun ChatList(
     chatList: List<Chat>,
     modifier: Modifier = Modifier,
+    editFunction: (String, String) -> Unit = {_,_ -> },
+    deleteFunction: (String) -> Unit = {},
     lazyListState: LazyListState = rememberLazyListState(),
     withTimestamp: Boolean = false,
     topFade: Boolean = false,
@@ -36,6 +42,8 @@ fun ChatList(
     bottom: (@Composable ()-> Unit)? = null,
     onOpenChat: (String) -> Unit = {}
 ){
+
+    var openDialog by remember { mutableStateOf("") }
 
     // Backwards -> Top
     // Forwards -> Bottom
@@ -54,19 +62,81 @@ fun ChatList(
                 items = chatList,
                 key = {it.id}
             ) { chat ->
-                ChatButton(
-                    chatTitle = chat.title,
-                    onClick = {
-                        onOpenChat(chat.id)
-                    },
-                    icon = {
-                        DroidIcon(
-                            iconFile = R.drawable.chat,
-                            iconSize = 32.dp
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        ChatButton(
+                            chatTitle = chat.title,
+                            onClick = {
+                                onOpenChat(chat.id)
+                            },
+                            icon = {
+                                DroidIcon(
+                                    iconFile = R.drawable.chat,
+                                    iconSize = 32.dp
+                                )
+                            },
+                            lastDateModified = if (withTimestamp) chat.lastDateModified else null
                         )
-                    },
-                    lastDateModified = if (withTimestamp) chat.lastDateModified else null,
-                )
+                    }
+                    Row(
+                    ) {
+                        IconButton(
+                            icon = {
+                                DroidIcon(
+                                    iconFile = R.drawable.edit,
+                                    iconSize = 30.dp,
+                                    iconDesc = "Edit"
+                                )
+                            },
+                            onClick = { openDialog = "Edit" }
+                        )
+                        IconButton(
+                            icon = {
+                                DroidIcon(
+                                    iconFile = R.drawable.trash,
+                                    iconSize = 30.dp,
+                                    iconDesc = "Trash",
+                                    tint = MaterialTheme.colorScheme.secondary
+                                )
+                            },
+                            onClick = { openDialog = "Delete" }
+                        )
+                        if (openDialog != "") {
+                            Dialog(
+                                onDismissRequest = { openDialog = "" },
+                                confirmButton = {},
+                                title = "$openDialog chat",
+                                content = {
+                                    if (openDialog == "Edit") {
+                                        EditModal(
+                                            chat.id,
+                                            chat.title,
+                                            editFunction,
+                                            { openDialog = "" }
+                                        )
+                                    }
+
+                                    if (openDialog == "Delete") {
+                                        DeleteModal(
+                                            chat.id,
+                                            chat.title,
+                                            deleteFunction,
+                                            { openDialog = "" }
+                                        )
+                                    }
+                                }
+                            )
+                        }
+                    }
+
+                }
+
             }
             if (bottom != null) {
                 item {
@@ -133,6 +203,8 @@ fun ChatListPreviewWithoutTimeStamp(){
     PreviewBox {
         ChatList(
             chatList = chats,
+            editFunction = {_,_ -> },
+            deleteFunction = {},
             withTimestamp = true,
             topFade = true,
             bottomFade = true
@@ -160,6 +232,8 @@ fun ChatListPreviewWithTimeStamp(){
     PreviewBox {
         ChatList(
             chatList = chats,
+            editFunction = {_,_ -> },
+            deleteFunction = {},
             withTimestamp = false,
             topFade = true,
             bottomFade = true

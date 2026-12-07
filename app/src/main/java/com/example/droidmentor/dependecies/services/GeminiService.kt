@@ -52,4 +52,8 @@ class GeminiService(
     override fun getModels(): Set<String> =
         rpmByModel.keys
 
+    override fun getDefaultModel(): String {
+        return "gemini-3.5-flash-lite"
+    }
+
 }
