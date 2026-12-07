@@ -243,6 +243,7 @@ class ChatViewModel(
                         throw e
                     } catch (e: Exception) {
                         Log.e("ChatViewModel", "Failed to get reply", e)
+                        throw e
                     } finally {
                         chattingState.value = ChattingState.Chatting
                     }
