@@ -29,7 +29,7 @@ import com.example.droidmentor.R
 @Composable
 fun ChatAlertDialog(
     chatAlert: ChatAlert,
-    dismissFunction: () -> Unit,
+    dismissFunction: () -> Unit = {},
     modifier: Modifier = Modifier,
 ){
 

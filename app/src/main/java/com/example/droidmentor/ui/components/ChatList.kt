@@ -44,6 +44,7 @@ fun ChatList(
 ){
 
     var openDialog by remember { mutableStateOf("") }
+    var currentChat by remember { mutableStateOf<Chat?>(null) }
 
     // Backwards -> Top
     // Forwards -> Bottom
@@ -94,7 +95,10 @@ fun ChatList(
                                     iconDesc = "Edit"
                                 )
                             },
-                            onClick = { openDialog = "Edit" }
+                            onClick = {
+                                openDialog = "Edit"
+                                currentChat = chat
+                            }
                         )
                         IconButton(
                             icon = {
@@ -105,34 +109,11 @@ fun ChatList(
                                     tint = MaterialTheme.colorScheme.secondary
                                 )
                             },
-                            onClick = { openDialog = "Delete" }
+                            onClick = {
+                                openDialog = "Delete"
+                                currentChat = chat
+                            }
                         )
-                        if (openDialog != "") {
-                            Dialog(
-                                onDismissRequest = { openDialog = "" },
-                                confirmButton = {},
-                                title = "$openDialog chat",
-                                content = {
-                                    if (openDialog == "Edit") {
-                                        EditModal(
-                                            chat.id,
-                                            chat.title,
-                                            editFunction,
-                                            { openDialog = "" }
-                                        )
-                                    }
-
-                                    if (openDialog == "Delete") {
-                                        DeleteModal(
-                                            chat.id,
-                                            chat.title,
-                                            deleteFunction,
-                                            { openDialog = "" }
-                                        )
-                                    }
-                                }
-                            )
-                        }
                     }
 
                 }
@@ -181,7 +162,39 @@ fun ChatList(
 
     }
 
+    if (openDialog != "" && currentChat != null) {
+        val dismiss = {
+            openDialog = ""
+            currentChat = null
+        }
 
+        Dialog(
+            onDismissRequest = dismiss,
+            confirmButton = {},
+            title = "$openDialog chat",
+            content = {
+                currentChat?.let {
+                    if (openDialog == "Edit") {
+                        EditModal(
+                            it.id,
+                            it.title,
+                            editFunction,
+                            dismiss
+                        )
+                    }
+
+                    if (openDialog == "Delete") {
+                        DeleteModal(
+                            it.id,
+                            it.title,
+                            deleteFunction,
+                            dismiss
+                        )
+                    }
+                }
+            }
+        )
+    }
 }
 
 @Preview(showBackground = true)

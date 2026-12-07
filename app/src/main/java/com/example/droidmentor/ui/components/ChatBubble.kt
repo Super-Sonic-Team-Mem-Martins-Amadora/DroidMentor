@@ -168,18 +168,20 @@ fun ChatBubble(
                         onClick = onCopy,
                         modifier = Modifier.size(35.dp)
                     )
-                    IconButton(
-                        icon = {
-                            DroidIcon(
-                                iconFile = R.drawable.refresh,
-                                iconSize = 25.dp,
-                                iconDesc = "Refresh"
-                            )
-                        },
-                        onClick = onRefresh,
-                        modifier = Modifier.size(40.dp)
-                    )
                 }
+            }
+            if (isUser) {
+                IconButton(
+                    icon = {
+                        DroidIcon(
+                            iconFile = R.drawable.refresh,
+                            iconSize = 25.dp,
+                            iconDesc = "Refresh"
+                        )
+                    },
+                    onClick = onRefresh,
+                    modifier = Modifier.size(40.dp)
+                )
             }
         }
     }

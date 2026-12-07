@@ -66,6 +66,16 @@ class GeminiService(
         ).getText()
     }
 
+    override suspend fun refresh(chat: Chat, messageId: String, delete: List<String>): String {
+        msgRepository.deleteMsgs(delete)
+        val msg = msgRepository.getMsg(messageId)
+        return if (msg != null) {
+            sendMsg(chat, msg.content)
+        } else {
+            throw IllegalStateException("Message with id $messageId not found!")
+        }
+    }
+
     companion object {
 
         const val DEFAULT_MODEL = "gemini-3.5-flash-lite"

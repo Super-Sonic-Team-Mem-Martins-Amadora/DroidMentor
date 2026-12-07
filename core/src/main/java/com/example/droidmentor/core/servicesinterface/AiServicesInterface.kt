@@ -1,6 +1,7 @@
 package com.example.droidmentor.core.servicesinterface
 
 import com.example.droidmentor.core.domain.Chat
+import com.example.droidmentor.core.domain.Msg
 
 interface AiServicesInterface {
     suspend fun checkAPIKey(apiKey : String) : Boolean
@@ -12,4 +13,6 @@ interface AiServicesInterface {
     fun getDefaultModel(): String
 
     suspend fun getAiTitle(firstMessage: String): String
+
+    suspend fun refresh(chat: Chat, messageId: String, delete: List<String>): String
 }

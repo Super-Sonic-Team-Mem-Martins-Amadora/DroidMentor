@@ -58,7 +58,7 @@ fun ChatInput(
     var chatInput by remember { mutableStateOf(initialValue) }
 
     val sendAlpha by animateFloatAsState(
-        targetValue = if (chatInput.isNotEmpty()) 1f else 0f,
+        targetValue = if (chatInput.isNotBlank()) 1f else 0f,
         animationSpec = tween(durationMillis = 150, easing = EaseInOutCubic),
         label = "sendFade"
     )
@@ -104,8 +104,10 @@ fun ChatInput(
                     enabled = !disabled,
                     contentPadding = PaddingValues(5.dp),
                     onClick = {
-                        onSend(chatInput)
-                        chatInput = ""
+                        if (chatInput.isNotBlank()) {
+                            onSend(chatInput)
+                            chatInput = ""
+                        }
                     }
                 ) {
                     Icon(

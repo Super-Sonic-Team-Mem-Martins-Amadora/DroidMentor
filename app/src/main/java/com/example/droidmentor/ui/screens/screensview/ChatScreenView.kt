@@ -37,10 +37,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.droidmentor.ChatAlert
 import com.example.droidmentor.ChatUser
 import com.example.droidmentor.R
 import com.example.droidmentor.core.domain.Chat
 import com.example.droidmentor.core.domain.Msg
+import com.example.droidmentor.ui.components.ChatAlertDialog
 import com.example.droidmentor.ui.components.ChatInput
 import com.example.droidmentor.ui.components.Conversation
 import com.example.droidmentor.ui.components.DroidIcon
@@ -64,6 +66,8 @@ fun ChatScreenView(
     state: ChatScreenState,
     ball: Boolean = false,
     models: List<PickerOption>,
+    alert: ChatAlert? = null,
+    dismissAlert: () -> Unit = {},
     pickModel: (id: String) -> Unit = {},
     bClick: () -> Unit = {},
     onSend: (String) -> Unit = {},
@@ -184,7 +188,7 @@ fun ChatScreenView(
                                     color = MaterialTheme.colorScheme.surfaceDim,
                                     textAlign = TextAlign.Center,
                                 )
-                                Spacer(modifier = Modifier.height(130.dp))
+                                Spacer(modifier = Modifier.height(150.dp))
                             }
                         },
                         onCopy = { text ->
@@ -247,7 +251,13 @@ fun ChatScreenView(
                 verticalArrangement = Arrangement.Bottom,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(15.dp)
             ) {
-                if (!ball && models.isNotEmpty()) {
+                val pickerDisabled = (
+                    ball ||
+                    models.isEmpty() ||
+                    (state is ChatScreenState.Chatting && state.chat.model != "8ball")
+                )
+
+                if (!pickerDisabled) {
                     Picker(
                         label = if (state is ChatScreenState.Chatting) {
                             state.chat.model
@@ -277,6 +287,7 @@ fun ChatScreenView(
             }
         }
     }
+    alert?.let { ChatAlertDialog(it, dismissAlert) }
 }
 
 @Suppress("Unused")

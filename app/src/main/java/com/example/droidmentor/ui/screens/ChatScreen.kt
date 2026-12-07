@@ -23,6 +23,8 @@ fun ChatScreen(
             onValueChangedMessage = viewModel::onValueChangeMessage,
             ball = viewModel.ball.collectAsStateWithLifecycle().value,
             models = viewModel.models.collectAsStateWithLifecycle().value,
+            alert = viewModel.alerts.collectAsStateWithLifecycle().value,
+            dismissAlert = viewModel::dismissAlert,
             pickModel = viewModel::pickModel,
             onRefresh = viewModel::refresh,
             onOpenSidebar = onOpenSidebar
