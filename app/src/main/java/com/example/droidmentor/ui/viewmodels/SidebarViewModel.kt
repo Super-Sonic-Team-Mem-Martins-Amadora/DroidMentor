@@ -70,6 +70,10 @@ class SidebarViewModel (
         }
     }
 
+    fun dismissAlert() {
+        _alerts.value = null
+    }
+
     fun deleteChat(chatId: String) {
         viewModelScope.launch {
             try {

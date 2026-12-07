@@ -23,8 +23,13 @@ class MsgRepository(
 
 
     override suspend fun addMsg(msg: Msg) =
-         persistingSuspend("Error retrieving message ${msg.id}") {
+         persistingSuspend("Error adding message ${msg.id}") {
             msgDao.addMsg(msg.toEntity())
+        }
+
+    override suspend fun getMsg(msgId: String): Msg? =
+        persistingSuspend("Error retrieving message $msgId") {
+            msgDao.getMsg(msgId)?.toMsg()
         }
 
     override suspend fun getLastMsg(chatId: String): Msg =

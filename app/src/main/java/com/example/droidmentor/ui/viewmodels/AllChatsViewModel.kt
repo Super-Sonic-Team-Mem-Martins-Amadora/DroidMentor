@@ -82,6 +82,10 @@ class AllChatsViewModel(
         }
     }
 
+    fun dismissAlert() {
+        _alerts.value = null
+    }
+
 
     companion object {
         fun factory (
