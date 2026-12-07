@@ -53,9 +53,9 @@ fun Dialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
 
             ) {
-                Row(
-                ) {
-                    if (title != null){
+                if (title != null){
+                    Row(
+                    ) {
                         Text(
                             text = title,
                             style = MaterialTheme.typography.bodyLarge,

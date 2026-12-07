@@ -1,11 +1,13 @@
 package com.example.droidmentor.ui.viewmodels
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.droidmentor.core.domain.Chat
+import com.example.droidmentor.core.exceptions.PersistenceException
 import com.example.droidmentor.core.repositoriesinterfaces.ChatRepositoryInterface
 import com.example.droidmentor.ui.viewmodels.viewmodelstates.AllChatsState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -18,6 +20,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AllChatsViewModel(
@@ -50,13 +53,26 @@ class AllChatsViewModel(
 
     fun editTitle(title:String, chatId: String) {
         viewModelScope.launch {
-            chatRepository.changeTitle(chatId,title)
+            try {
+                chatRepository.changeTitle(chatId,title)
+            } catch (e: PersistenceException) {
+                Log.e("AllChatsViewModel","Error in DB",e)
+            } catch (e: CancellationException) {
+                throw e
+            }
+
         }
     }
 
     fun deleteChat(chatId: String) {
         viewModelScope.launch {
-            chatRepository.deleteChat(chatId)
+            try {
+                chatRepository.deleteChat(chatId)
+            } catch (e: PersistenceException) {
+                Log.e("AllChatsViewModel","Error in DB",e)
+            } catch (e: CancellationException) {
+                throw e
+            }
         }
     }
 
