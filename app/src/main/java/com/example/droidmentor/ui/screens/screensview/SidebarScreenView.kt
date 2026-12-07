@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.example.droidmentor.ChatAlert
 import com.example.droidmentor.R
 import com.example.droidmentor.core.domain.Chat
+import com.example.droidmentor.ui.components.ChatAlertDialog
 import com.example.droidmentor.ui.components.ChatList
 import com.example.droidmentor.ui.components.DroidButton
 import com.example.droidmentor.ui.components.DroidIcon
@@ -55,7 +56,8 @@ fun SidebarScreenView(
     onOpenAllChats: () -> Unit = {},
     onOpenChat: (String) -> Unit = {},
     editFunction: (String,String) -> Unit = {_,_ -> },
-    deleteFunction: (String) -> Unit = {}
+    deleteFunction: (String) -> Unit = {},
+    dismissFunction: () -> Unit = {}
 ){
 
     val header = @Composable {
@@ -220,6 +222,12 @@ fun SidebarScreenView(
                 }
             }
         }
+    }
+    errorState?.let {
+        ChatAlertDialog(
+            dismissFunction = dismissFunction,
+            chatAlert = errorState
+        )
     }
 }
 

@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.example.droidmentor.ChatAlert
 import com.example.droidmentor.R
 import com.example.droidmentor.core.domain.Chat
+import com.example.droidmentor.ui.components.ChatAlertDialog
 import com.example.droidmentor.ui.components.ChatList
 import com.example.droidmentor.ui.components.DroidIcon
 import com.example.droidmentor.ui.components.Header
@@ -50,7 +51,8 @@ fun AllChatsScreenView(
     onOpenNewChat: () -> Unit = {},
     onOpenChat: (String) -> Unit = {},
     editFunction: (String, String) -> Unit = {_,_ -> },
-    deleteFunction: (String) -> Unit = {}
+    deleteFunction: (String) -> Unit = {},
+    dismissFunction: () -> Unit = {}
 ){
     when (state) {
         is AllChatsState.Content -> {
@@ -68,6 +70,8 @@ fun AllChatsScreenView(
                         chat.title.contains(input, ignoreCase = true)
                     }
                 },
+                errorState,
+                dismissFunction,
                 {
                     ChatList(
                         chatList = filteredList,
@@ -113,6 +117,8 @@ fun AllChatsScreenViewLayout(
     onOpenSidebar: () -> Unit,
     onOpenNewChat: () -> Unit,
     onHandler: ((String) -> Unit)? = null,
+    errorState: ChatAlert? = null,
+    dismissFunction: () -> Unit = {},
     content: (@Composable () -> Unit)? = null
 ) {
 
@@ -201,7 +207,12 @@ fun AllChatsScreenViewLayout(
             )
             content?.invoke()
         }
-
+        errorState?.let {
+            ChatAlertDialog(
+                dismissFunction = dismissFunction,
+                chatAlert = errorState
+            )
+        }
     }
 }
 

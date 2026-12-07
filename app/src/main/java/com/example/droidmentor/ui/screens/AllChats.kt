@@ -31,7 +31,8 @@ fun AllChats(
             onOpenNewChat,
             onOpenChat,
             viewModel::editTitle,
-            viewModel::deleteChat
+            viewModel::deleteChat,
+            viewModel::dismissAlert
         )
     }
 
