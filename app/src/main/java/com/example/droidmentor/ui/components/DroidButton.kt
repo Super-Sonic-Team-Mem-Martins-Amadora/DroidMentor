@@ -36,15 +36,34 @@ fun DroidButton(
     border : BorderStroke? = null,
     color: Color = MaterialTheme.colorScheme.tertiaryContainer,
     enabled: Boolean = true,
+    isSelected: Boolean = false,
     icon: @Composable (() -> Unit)? = null,
 ){
+    val backgroundBubbleColor = if (isSelected) {
+        MaterialTheme.colorScheme.secondaryContainer
+    } else {
+        color
+    }
+
+    val borderStroke = border ?: if (isSelected) {
+        BorderStroke(3.dp, MaterialTheme.colorScheme.secondary)
+    } else {
+        BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    }
+
+    val textBubbleColor = if (isSelected) {
+        Color.White
+    } else {
+        MaterialTheme.colorScheme.onPrimary
+    }
+
     Surface(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier,
         shape = RoundedCornerShape(12.dp),
-        color = color,
-        border = border ?: BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        color = backgroundBubbleColor,
+        border = borderStroke,
     ) {
         Row(
             modifier = Modifier
@@ -63,7 +82,7 @@ fun DroidButton(
             }
             Text(
                 text = label,
-                color = MaterialTheme.colorScheme.onPrimary,
+                color = textBubbleColor,
                 style = MaterialTheme.typography.bodyMedium
             )
         }
