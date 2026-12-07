@@ -5,9 +5,9 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.droidmentor.core.exceptions.UnrecoverablePersistenceException
 import com.example.droidmentor.core.repositoriesinterfaces.SettingsRepositoryInterface
 import com.example.droidmentor.core.servicesinterface.AiServicesInterface
-import com.example.droidmentor.database.UnrecoverablePersistenceException
 import com.example.droidmentor.ui.viewmodels.viewmodelstates.SettingsState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
