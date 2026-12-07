@@ -108,7 +108,7 @@ class ChatViewModel(
             ChatScreenState.Chatting(
                 chat = chat,
                 messages = msgs,
-                ai = if (chat.ball) {
+                ai = if (chat.model == BALL_MODEL) {
                     ChatUser(
                         name = "8Ball",
                         resource = if (ballRoll > 50) R.drawable.ball else R.drawable.eight,
@@ -121,7 +121,9 @@ class ChatViewModel(
             ) as ChatScreenState
         }
         .onStart { if (trigger is Trigger.Retry) emit(ChatScreenState.LoadingChat) }
-        .catch { emit(ChatScreenState.Error(it))  }
+        .catch {
+            emit(ChatScreenState.Error(it))
+        }
 
     fun onValueChangeMessage(message: String) {
         savedStateHandle[MESSAGE_KEY] = message
@@ -137,7 +139,7 @@ class ChatViewModel(
         val currentTitle = savedStateHandle.get<String>(MESSAGE_KEY) ?: "Untitled"
         val chat = Chat(
             title = currentTitle,
-            ball = ball.value
+            model = if (ball.value) "8ball" else ""
         )
         chatRepository.addChat(chat)
 
@@ -173,8 +175,8 @@ class ChatViewModel(
             if (current is ChatScreenState.Chatting && current.chatting) {
                 chattingState.value = ChattingState.Waiting
                 try {
-                    val reply = if (current.chat.ball) eightBall else replyAi
-                    send(current.chat.id, message, current.messages.size, reply)
+                    val reply = if (current.chat.model == BALL_MODEL) eightBall else replyAi
+                    send(current.chat, message, current.messages.size, reply)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -190,7 +192,7 @@ class ChatViewModel(
     }
 
     private suspend fun send(
-        chatId: String,
+        chat: Chat,
         message: String,
         nMessages: Int,
         replyFun: suspend (String) -> String,
@@ -199,7 +201,7 @@ class ChatViewModel(
             Msg(
                 content = message,
                 order = nMessages+1,
-                chatId = chatId,
+                chatId = chat.id,
                 isUser = true
             )
         )
@@ -207,14 +209,17 @@ class ChatViewModel(
         savedStateHandle.remove<String>(MESSAGE_KEY)
 
         val reply = replyFun(message)
-        msgRepository.addMsg(
-            Msg(
-                content = reply,
-                order = nMessages+2,
-                chatId = chatId,
-                isUser = false
+
+        if (chat.model == BALL_MODEL) {
+            msgRepository.addMsg(
+                Msg(
+                    content = reply,
+                    order = nMessages+2,
+                    chatId = chat.id,
+                    isUser = false
+                )
             )
-        )
+        }
     }
 
 
@@ -265,6 +270,8 @@ class ChatViewModel(
     companion object {
         const val MESSAGE_KEY = "current_message"
         const val BALL_KEY = "ball"
+
+        const val BALL_MODEL = "8ball"
 
         private val authors = listOf(
             ChatUser(
@@ -331,6 +338,7 @@ class ChatViewModel(
             ChatUser(
                 "SHAI",
                 R.drawable.shai,
+                iconColor = null
             ) to 1,
         )
 

@@ -46,6 +46,8 @@ import com.example.droidmentor.ui.components.Header
 import com.example.droidmentor.ui.components.IconButton
 import com.example.droidmentor.ui.components.LoadingScreen
 import com.example.droidmentor.ui.components.Logo
+import com.example.droidmentor.ui.components.Picker
+import com.example.droidmentor.ui.components.PickerOption
 import com.example.droidmentor.ui.components.headerSize
 import com.example.droidmentor.ui.theme.DroidMentorTheme
 import com.example.droidmentor.ui.theme.comicSansFamily
@@ -237,6 +239,14 @@ fun ChatScreenView(
                     }
                 }
             }
+            /*Picker(
+                label = "Pick a Model",
+                title = "Pick a Model",
+                options = TODO(),
+                modifier = TODO(),
+                initialPick = TODO(),
+                onPick = TODO()
+            )*/
             ChatInput(
                 onSend = { msg ->
                     Log.d("CHAT", msg)
@@ -281,12 +291,21 @@ class ChatViewPreviews {
 
     fun getPreviewChat() = Chat(
         title = "Preview Chat",
-        ball = false
+        model = "model"
     )
+
+    fun getPreviewMsgs(chatId: String) = messages.mapIndexed { i, message ->
+        Msg(
+            chatId = chatId,
+            order = i + 1,
+            content = message,
+            isUser = (i % 2 == 0)
+        )
+    }
 
     val chatBall = Chat(
         title = "Preview 8Ball Chat",
-        ball = true
+        model = "8ball"
     )
 
     private val authors = listOf(
@@ -316,17 +335,19 @@ class ChatViewPreviews {
         ChatUser(
             "Shadow",
             R.drawable.shadow,
-        ) to 45,
+        ) to 50,
         ChatUser(
             "Gemini",
             R.drawable.gemini,
-            Color(0xFF3E8EFF)
+            Color(0xFF3E8EFF),
+            outlineColor = Color.Transparent
         ) to 19,
         ChatUser(
             "Claude",
             R.drawable.claude,
+            Color(0xFFD97757),
             Color(0xFFD97757)
-        ) to 15,
+        ) to 10,
         ChatUser(
             "Metal Sonic",
             R.drawable.metal,
@@ -350,6 +371,7 @@ class ChatViewPreviews {
         ChatUser(
             "SHAI",
             R.drawable.shai,
+            iconColor = null
         ) to 1,
     )
 
@@ -360,16 +382,6 @@ class ChatViewPreviews {
             cumulative += probability
             roll < cumulative
         }.first
-    }
-
-
-    fun getPreviewMsgs(chatId: String) = messages.mapIndexed { i, message ->
-        Msg(
-            chatId = chatId,
-            order = i + 1,
-            content = message,
-            isUser = (i % 2 == 0)
-        )
     }
 
     @Composable
@@ -387,6 +399,10 @@ class ChatViewPreviews {
     @Preview(showBackground = true, name = "New Chat")
     @Composable
     fun NewChatScreenPreview() = PreviewOf(ChatScreenState.NewChat)
+
+    @Preview(showBackground = true, name = "Loading Chat")
+    @Composable
+    fun LoadingChatScreenPreview() = PreviewOf(ChatScreenState.LoadingChat)
 
     @Preview(showBackground = true, name = "Chat")
     @Composable
@@ -421,7 +437,7 @@ class ChatViewPreviews {
         )
     }
 
-    @Preview(showBackground = true, name = "Chat")
+    @Preview(showBackground = true, name = "Chatting Chat")
     @Composable
     fun ChattingScreenPreview() {
         val aiMSG = listOf("Reply hazy try again.", "Ask again later.", "Better not tell you now.", "Cannot predict now.", "Go for it!", "You will have to wait.", "Ask again later.", "Concentrate and ask again.", "Never going to happen!", "The odds of that happening are pretty slim.", "My reply is no.", "My sources say no.", "Very doubtful.", "No.", "I have no response for that question...", "Why would I tell you?", "Forget about it.", "Don't bet on it.", "Who knows?", "Without a doubt.", "You may rely on it.", "Outlook good.", "Probably.", "Most likely.", "This is not the Bot you're looking for ༼ﾉ۞⌂۞༽ﾉ", "There's a pretty good chance.", "No, don't even think about.", "Yes, in due time.", "It is certain.", "Signs point to yes.", "Yes definitely.", "As I see it, yes.", "Yes.", "Signs point to yes.")
