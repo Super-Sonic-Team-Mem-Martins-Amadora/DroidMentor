@@ -47,3 +47,6 @@ class UnexpectedServiceException(message: String? = null, cause: Throwable? = nu
  */
 class DailyRateLimitExceededException(message: String? = null, cause: Throwable? = null) :
     AiServiceException(message, cause)
+
+class NoMessageGenerated(message: String? = null, cause: Throwable? = null) :
+    AiServiceException(message, cause)

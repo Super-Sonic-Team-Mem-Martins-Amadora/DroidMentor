@@ -32,6 +32,11 @@ class MsgRepository(
             msgDao.getLastMsg(chatId).toMsg()
         }
 
+    override suspend fun getLastMsgAi(chatId: String): Msg =
+        persistingSuspend("Error retrieving message from chat $chatId") {
+            msgDao.getLastMsgAi(chatId).toMsg()
+        }
+
 
 
     override suspend fun deleteMsgs(msgIds: List<String>) =

@@ -11,5 +11,5 @@ interface GeminiDao {
     suspend fun addInteractionId(geminiEntity: GeminiEntity)
 
     @Query("SELECT * FROM gemini WHERE msgId = :msgId")
-    suspend fun getInteractionId(msgId: String): GeminiEntity
+    suspend fun getInteractionId(msgId: String): GeminiEntity?
 }

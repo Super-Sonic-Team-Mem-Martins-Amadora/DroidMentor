@@ -11,6 +11,8 @@ interface MsgRepositoryInterface {
 
     suspend fun getLastMsg(chatId: String): Msg
 
+    suspend fun getLastMsgAi(chatId: String): Msg
+
     suspend fun deleteMsgs(msgIds: List<String>)
 
 }

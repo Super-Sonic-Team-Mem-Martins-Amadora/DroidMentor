@@ -18,9 +18,9 @@ class GeminiRepository(
         }
 
 
-    suspend fun getInteractionId(msgId: String): Gemini =
+    suspend fun getInteractionId(msgId: String): Gemini? =
         persistingSuspend("Error Getting the Gemini with  msg $msgId") {
-            geminiDao.getInteractionId(msgId).toGemini()
+            geminiDao.getInteractionId(msgId)?.toGemini()
         }
 
 }

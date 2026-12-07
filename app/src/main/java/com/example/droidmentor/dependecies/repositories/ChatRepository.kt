@@ -58,4 +58,14 @@ class ChatRepository(
             }
         }
 
+    override suspend fun changeModel(
+        chatId: String,
+        model: String
+    ): Chat = persistingSuspend("Error Changing the title of the Chat $chatId") {
+        database.withTransaction {
+            chatDao.changeModel(chatId,model)
+            chatDao.getChat(chatId).toChat()
+        }
+    }
+
 }

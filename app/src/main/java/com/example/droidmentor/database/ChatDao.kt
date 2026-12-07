@@ -25,4 +25,7 @@ interface ChatDao {
 
     @Query("UPDATE chat SET title = :title WHERE id = :chatId")
     suspend fun changeTitle(chatId: String,title: String)
+
+    @Query("UPDATE chat SET model = :model WHERE id = :chatId")
+    suspend fun changeModel(chatId: String,model: String)
 }

@@ -9,7 +9,7 @@ import com.example.droidmentor.core.exceptions.NoConnectivityException
 import com.example.droidmentor.core.exceptions.PersistenceException
 import com.example.droidmentor.core.exceptions.RateLimitExceededException
 import com.example.droidmentor.core.exceptions.UnexpectedServiceException
-import com.example.droidmentor.core.repositoriesinterfaces.CredentialsRepositoryInterface
+import com.example.droidmentor.core.repositoriesinterfaces.SettingsRepositoryInterface
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
@@ -24,8 +24,8 @@ import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import io.ktor.serialization.ContentConvertException
 import kotlinx.coroutines.flow.first
-import java.io.IOException
 import kotlinx.serialization.SerializationException
+import java.io.IOException
 
 const val GEMINI_BASE_URL = "https://generativelanguage.googleapis.com"
 
@@ -35,10 +35,10 @@ const val CHECK_API_KEY = "v1beta/models"
 
 class GeminiApi(
     private val client: HttpClient,
-    private val credentials: CredentialsRepositoryInterface,
+    private val credentials: SettingsRepositoryInterface,
     private val throttle: ThrottleRegistry
 ) {
-
+    // No SSE
     suspend fun sendMsg(body: GeminiRequest, endpoint: String = CREATE_INTERACTION): GeminiResponse {
         try {
             val apiKey = credentials.apiKey.first()

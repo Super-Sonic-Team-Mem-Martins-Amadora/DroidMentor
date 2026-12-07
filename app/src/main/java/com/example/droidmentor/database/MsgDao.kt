@@ -19,4 +19,7 @@ interface MsgDao {
 
     @Query("SELECT * FROM msg WHERE chatId = :chatId ORDER BY chat_order DESC LIMIT 1")
     suspend fun getLastMsg(chatId: String): MsgEntity
+
+    @Query("SELECT * FROM msg WHERE chatId = :chatId AND isUser = 0 ORDER BY chat_order DESC LIMIT 1")
+    suspend fun getLastMsgAi(chatId: String): MsgEntity
 }
