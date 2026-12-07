@@ -1,6 +1,8 @@
 package com.example.droidmentor
 
+import android.annotation.SuppressLint
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -13,6 +15,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
@@ -38,6 +41,7 @@ class MainActivity : ComponentActivity() {
         application as DependenciesContainer
     }
 
+    @SuppressLint("RestrictedApi")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -47,14 +51,13 @@ class MainActivity : ComponentActivity() {
             ) {
                 val navController = rememberNavController()
 
-                /*
-                FOR TESTING THE NAVSTACK
+
                 LaunchedEffect(navController) {
                     navController.currentBackStack.collect { entries ->
                         val routes = entries.mapNotNull { it.destination.route }
                         Log.d("NavStack", routes.joinToString(" -> "))
                     }
-                }*/
+                }
 
                 NavHost(
                     navController,
@@ -114,23 +117,20 @@ class MainActivity : ComponentActivity() {
                             viewModel = vm,
                             onOpenSidebar = {
                                 navController.navigate(Navigation.Sidebar.route) {
-                                    popUpTo(Navigation.AllChats.route) {
-                                        inclusive = true
-                                    }
+                                    launchSingleTop = true
                                 }
                             },
                             onOpenNewChat = {
                                 navController.navigate(Navigation.NewChat.route) {
-                                    popUpTo(Navigation.Chat.route) {
+                                    popUpTo(Navigation.NewChat.route) {
                                         inclusive = true
                                     }
                                 }
                             },
                             onOpenChat = { id ->
                                 navController.navigate(Navigation.Chat.createRoute(id)) {
-                                    popUpTo(Navigation.Chat.route) {
-                                        inclusive = true
-                                    }
+                                    popUpTo(Navigation.NewChat.route)
+                                    launchSingleTop = true
                                 }
                             }
                         )
@@ -160,7 +160,7 @@ class MainActivity : ComponentActivity() {
                             },
                             onOpenNewChat = {
                                 navController.navigate(Navigation.NewChat.route) {
-                                    popUpTo(Navigation.Chat.route) {
+                                    popUpTo(Navigation.NewChat.route) {
                                         inclusive = true
                                     }
                                 }
@@ -172,16 +172,14 @@ class MainActivity : ComponentActivity() {
                             },
                             onOpenAllChats = {
                                 navController.navigate(Navigation.AllChats.route) {
-                                    popUpTo(Navigation.Sidebar.route) {
-                                        inclusive = true
-                                    }
+                                    popUpTo(Navigation.NewChat.route)
+                                    launchSingleTop = true
                                 }
                             },
                             onOpenChat = { id ->
                                 navController.navigate(Navigation.Chat.createRoute(id)) {
-                                    popUpTo(Navigation.Chat.route) {
-                                        inclusive = true
-                                    }
+                                    popUpTo(Navigation.NewChat.route)
+                                    launchSingleTop = true
                                 }
                             }
                         )

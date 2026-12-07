@@ -56,11 +56,11 @@ class GeminiService(
         return DEFAULT_MODEL
     }
 
-    override suspend fun getAiTitle(firstMessage: String): String {
+    override suspend fun getAiTitle(firstMessage: String,model: String?): String {
         val prompt = titlePrompt(firstMessage)
         return api.sendMsg(
             GeminiRequest(
-                DEFAULT_MODEL,
+                model ?: DEFAULT_MODEL,
                 prompt
             )
         ).getText()

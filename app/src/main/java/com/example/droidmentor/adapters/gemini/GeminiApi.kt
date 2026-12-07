@@ -82,15 +82,15 @@ class GeminiApi(
 }
 
 private fun HttpResponse.toAiServiceException(body: String): AiServiceException {
-    val message = "Gemini request failed ($status)"
+    val message = "Gemini request failed ($status, $body)"
     return when {
         status == HttpStatusCode.Unauthorized ||
-                status == HttpStatusCode.Forbidden -> APIKeyNotValidException("API Key is not valid ($status)")
-        status == HttpStatusCode.BadRequest && body.contains("API_KEY_INVALID") -> APIKeyNotValidException("API Key is not valid ($status)")
+                status == HttpStatusCode.Forbidden -> APIKeyNotValidException("API Key is not valid ($status, $body)")
+        status == HttpStatusCode.BadRequest && body.contains("API_KEY_INVALID") -> APIKeyNotValidException("API Key is not valid ($status, $body)")
         status == HttpStatusCode.TooManyRequests -> if (isDailyRateLimitExceeded(body)) {
-            DailyRateLimitExceededException("Daily Limit exceeded for this model ($status)")
+            DailyRateLimitExceededException("Daily Limit exceeded for this model ($status, $body)")
         } else {
-            RateLimitExceededException("Rate Limit for this model ($status)")
+            RateLimitExceededException("Rate Limit for this model ($status, $body)")
         }
         status.value in 500..599 -> GeminiUnavailableException(message)
         else -> UnexpectedServiceException(message)

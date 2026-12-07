@@ -39,7 +39,6 @@ import com.example.droidmentor.ui.components.SearchInput
 import com.example.droidmentor.ui.components.headerSize
 import com.example.droidmentor.ui.theme.DroidMentorTheme
 import com.example.droidmentor.ui.viewmodels.viewmodelstates.AllChatsState
-import kotlinx.coroutines.flow.StateFlow
 import java.time.LocalDateTime
 
 @Composable
@@ -207,12 +206,12 @@ fun AllChatsScreenViewLayout(
             )
             content?.invoke()
         }
-        errorState?.let {
-            ChatAlertDialog(
-                dismissFunction = dismissFunction,
-                chatAlert = errorState
-            )
-        }
+    }
+    errorState?.let {
+        ChatAlertDialog(
+            dismissFunction = dismissFunction,
+            chatAlert = errorState
+        )
     }
 }
 

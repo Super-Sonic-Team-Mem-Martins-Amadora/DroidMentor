@@ -12,7 +12,7 @@ interface MsgDao {
     fun getMsgs(chatId: String): Flow<List<MsgEntity>>
 
     @Query("SELECT * FROM msg WHERE id = :msgId")
-    fun getMsg(msgId: String): MsgEntity?
+    suspend fun getMsg(msgId: String): MsgEntity?
 
     @Insert
     suspend fun addMsg(msg: MsgEntity)
