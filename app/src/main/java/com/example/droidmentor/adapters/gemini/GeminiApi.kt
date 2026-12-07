@@ -30,9 +30,9 @@ import java.io.IOException
 
 const val GEMINI_BASE_URL = "https://generativelanguage.googleapis.com"
 
-const val CREATE_INTERACTION = "v1beta/interactions"
+const val CREATE_INTERACTION = "v1/interactions"
 
-const val CHECK_API_KEY = "v1beta/models"
+const val CHECK_API_KEY = "v1/models"
 
 class GeminiApi(
     private val client: HttpClient,

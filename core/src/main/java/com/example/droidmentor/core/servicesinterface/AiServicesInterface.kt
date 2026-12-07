@@ -10,4 +10,6 @@ interface AiServicesInterface {
     fun getModels(): Set<String>
 
     fun getDefaultModel(): String
+
+    suspend fun getAiTitle(firstMessage: String): String
 }
