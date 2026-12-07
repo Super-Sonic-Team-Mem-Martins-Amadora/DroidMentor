@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
 import kotlin.time.Instant
 
-class DataStore(
+class DroidMentorDataStore(
     private val dataStore: DataStore<Preferences>
 ) : DataStoreInterface {
 

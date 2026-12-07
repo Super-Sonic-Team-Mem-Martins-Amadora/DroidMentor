@@ -15,7 +15,7 @@ import com.example.droidmentor.core.repositoriesinterfaces.DataStoreInterface
 import com.example.droidmentor.core.repositoriesinterfaces.MsgRepositoryInterface
 import com.example.droidmentor.core.servicesinterface.AiServicesInterface
 import com.example.droidmentor.database.DroidMentorDatabase
-import com.example.droidmentor.datastore.DataStore
+import com.example.droidmentor.datastore.DroidMentorDataStore
 import com.example.droidmentor.dependecies.repositories.ChatRepository
 import com.example.droidmentor.dependecies.repositories.GeminiRepository
 import com.example.droidmentor.dependecies.repositories.MsgRepository
@@ -26,9 +26,9 @@ import io.ktor.client.engine.okhttp.OkHttp
 
 class DroidMentorApp: Application(), DependenciesContainer {
 
-    private val settingsDataStore: DataStore<Preferences> by preferencesDataStore(
+    private val settingsDroidMentorDataStore: DataStore<Preferences> by preferencesDataStore(
         name = "settings",
-        corruptionHandler = DataStore.corruptionHandler
+        corruptionHandler = DroidMentorDataStore.corruptionHandler
     )
 
 
@@ -78,6 +78,6 @@ class DroidMentorApp: Application(), DependenciesContainer {
     }
 
     override val settingsRepository: DataStoreInterface by lazy {
-        DataStore(dataStore = settingsDataStore)
+        DroidMentorDataStore(dataStore = settingsDroidMentorDataStore)
     }
 }
