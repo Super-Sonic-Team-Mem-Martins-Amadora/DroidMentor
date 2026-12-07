@@ -11,7 +11,7 @@ import com.example.droidmentor.core.domain.Msg
     tableName = "msg",
     indices = [
         Index(value = ["chatId"]),
-        Index(value = ["chatId", "order"], unique = true)
+        Index(value = ["chatId", "chat_order"], unique = true)
     ],
     foreignKeys = [
         ForeignKey(

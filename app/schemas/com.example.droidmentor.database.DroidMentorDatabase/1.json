@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "f1cabcbee39367c2f528f3ea98e124f0",
+    "identityHash": "7aca71b0a2334325359a8a6cb4f42ee5",
     "entities": [
       {
         "tableName": "chat",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, `createdDate` TEXT NOT NULL, `lastDateModified` TEXT NOT NULL, `ball` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, `createdDate` TEXT NOT NULL, `lastDateModified` TEXT NOT NULL, `ball` INTEGER NOT NULL, `model` TEXT NOT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -37,6 +37,12 @@
             "columnName": "ball",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "model",
+            "columnName": "model",
+            "affinity": "TEXT",
+            "notNull": true
           }
         ],
         "primaryKey": {
@@ -48,7 +54,7 @@
       },
       {
         "tableName": "msg",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `chatId` TEXT NOT NULL, `order` INTEGER NOT NULL, `content` TEXT NOT NULL, `isUser` INTEGER NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`chatId`) REFERENCES `chat`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `chatId` TEXT NOT NULL, `chat_order` INTEGER NOT NULL, `content` TEXT NOT NULL, `isUser` INTEGER NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`chatId`) REFERENCES `chat`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
         "fields": [
           {
             "fieldPath": "id",
@@ -64,7 +70,7 @@
           },
           {
             "fieldPath": "order",
-            "columnName": "order",
+            "columnName": "chat_order",
             "affinity": "INTEGER",
             "notNull": true
           },
@@ -98,14 +104,14 @@
             "createSql": "CREATE INDEX IF NOT EXISTS `index_msg_chatId` ON `${TABLE_NAME}` (`chatId`)"
           },
           {
-            "name": "index_msg_chatId_order",
+            "name": "index_msg_chatId_chat_order",
             "unique": true,
             "columnNames": [
               "chatId",
-              "order"
+              "chat_order"
             ],
             "orders": [],
-            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_msg_chatId_order` ON `${TABLE_NAME}` (`chatId`, `order`)"
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_msg_chatId_chat_order` ON `${TABLE_NAME}` (`chatId`, `chat_order`)"
           }
         ],
         "foreignKeys": [
@@ -173,7 +179,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'f1cabcbee39367c2f528f3ea98e124f0')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '7aca71b0a2334325359a8a6cb4f42ee5')"
     ]
   }
 }

@@ -124,7 +124,8 @@ fun ChatListPreviewWithoutTimeStamp(){
             add(Chat(
                 id = "$i",
                 title = "Chat $i",
-                lastDateModified = LocalDateTime.now()
+                lastDateModified = LocalDateTime.now(),
+                model = "model"
             ))
             i++
         }
@@ -149,7 +150,8 @@ fun ChatListPreviewWithTimeStamp(){
                     add(Chat(
                         id = "$i",
                         title = "Chat $i",
-                        lastDateModified = LocalDateTime.now()
+                        lastDateModified = LocalDateTime.now(),
+                        model = "model"
                     ))
                 i++
             }

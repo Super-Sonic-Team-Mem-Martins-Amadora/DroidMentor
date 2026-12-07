@@ -227,7 +227,8 @@ fun SidebarContentPreview(){
             add(Chat(
                 id = "$i",
                 title = "Chat $i Teste",
-                lastDateModified = LocalDateTime.now()
+                lastDateModified = LocalDateTime.now(),
+                model = "modelozinho"
             ))
             i++
         }

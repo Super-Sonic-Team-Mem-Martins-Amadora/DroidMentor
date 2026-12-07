@@ -10,6 +10,7 @@ import com.example.droidmentor.core.exceptions.PersistenceException
 import com.example.droidmentor.core.exceptions.RateLimitExceededException
 import com.example.droidmentor.core.exceptions.UnexpectedServiceException
 import com.example.droidmentor.core.repositoriesinterfaces.SettingsRepositoryInterface
+import com.example.droidmentor.datastore.DataStoreSettingsRepository
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get

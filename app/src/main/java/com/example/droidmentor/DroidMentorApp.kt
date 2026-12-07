@@ -43,15 +43,10 @@ class DroidMentorApp: Application(), DependenciesContainer {
     private val geminiApi: GeminiApi by lazy {
         GeminiApi(
             client = geminiClient,
-            credentials = credentialsDataStore,
+            credentials = settingsRepository,
             throttle = throttle
         )
     }
-
-    private val credentialsDataStore: DataStore<Preferences> by preferencesDataStore(
-        name = "credentials",
-        corruptionHandler = DataStoreSettingsRepository.corruptionHandler
-    )
 
     private val database: DroidMentorDatabase by lazy {
         Room.databaseBuilder(this, DroidMentorDatabase::class.java, DroidMentorDatabase.DBNAME).build()

@@ -15,10 +15,10 @@ interface ChatDao {
     suspend fun addChat(chat: ChatEntity)
 
     @Query("SELECT * FROM chat WHERE id = :chatId")
-    fun getChatFlow(chatId: String): Flow<ChatEntity>
+    fun getChatFlow(chatId: String): Flow<ChatEntity?>
 
     @Query("SELECT * FROM chat WHERE id = :chatId")
-    suspend fun getChat(chatId: String): ChatEntity
+    suspend fun getChat(chatId: String): ChatEntity?
 
     @Query("DELETE FROM chat WHERE id = :chatId")
     suspend fun deleteChat(chatId: String)

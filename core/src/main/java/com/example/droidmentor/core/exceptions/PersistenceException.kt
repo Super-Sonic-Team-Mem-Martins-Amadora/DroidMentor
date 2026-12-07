@@ -17,3 +17,9 @@ class UnrecoverablePersistenceException(message: String? = null, cause: Throwabl
  */
 class RecoverablePersistenceException(message: String? = null, cause: Throwable? = null) :
     PersistenceException(message, cause)
+
+/**
+ * Thrown when chat is not found
+ */
+class ChatNotFound(message: String? = null, cause: Throwable? = null) :
+    Exception(message, cause)

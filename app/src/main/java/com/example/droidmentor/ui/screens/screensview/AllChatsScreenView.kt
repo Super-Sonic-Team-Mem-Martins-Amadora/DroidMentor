@@ -208,7 +208,8 @@ fun AllChatsContentPreview(){
             add(Chat(
                 id = "$i",
                 title = "Chat $i",
-                lastDateModified = LocalDateTime.now()
+                lastDateModified = LocalDateTime.now(),
+                model = "GEMINI-ULTRA-TRON"
             ))
             i++
         }

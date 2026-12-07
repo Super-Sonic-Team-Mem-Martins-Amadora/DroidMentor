@@ -2,6 +2,7 @@ package com.example.droidmentor.dependecies.repositories
 
 import androidx.room.withTransaction
 import com.example.droidmentor.core.domain.Chat
+import com.example.droidmentor.core.exceptions.ChatNotFound
 import com.example.droidmentor.core.repositoriesinterfaces.ChatRepositoryInterface
 import com.example.droidmentor.database.DroidMentorDatabase
 import com.example.droidmentor.database.persistingFlow
@@ -31,13 +32,13 @@ class ChatRepository(
 
     override fun getChatFlow(chatId: String): Flow<Chat> =
          chatDao.getChatFlow(chatId)
-            .map { entity -> entity.toChat() }
+            .map { entity -> entity?.toChat() ?: throw ChatNotFound("Chat with $chatId not found") }
             .persistingFlow("Error while retrieving the chat $chatId")
 
 
     override suspend fun getChat(chatId: String): Chat =
         persistingSuspend("Error Getting the Chat $chatId") {
-            chatDao.getChat(chatId).toChat()
+            chatDao.getChat(chatId)?.toChat() ?: throw ChatNotFound("Chat with $chatId not found")
         }
 
 
@@ -52,20 +53,20 @@ class ChatRepository(
         title: String
     ): Chat
         = persistingSuspend("Error Changing the title of the Chat $chatId") {
-            database.withTransaction {
-                chatDao.changeTitle(chatId,title)
-                chatDao.getChat(chatId).toChat()
-            }
+            updateAndGet(chatId) { chatDao.changeTitle(chatId,title) }
         }
 
     override suspend fun changeModel(
         chatId: String,
         model: String
-    ): Chat = persistingSuspend("Error Changing the title of the Chat $chatId") {
-        database.withTransaction {
-            chatDao.changeModel(chatId,model)
-            chatDao.getChat(chatId).toChat()
-        }
+    ): Chat = persistingSuspend("Error Changing the model of the Chat $chatId") {
+        updateAndGet(chatId) { chatDao.changeModel(chatId,model) }
     }
+
+    private suspend fun updateAndGet(chatId: String, update: suspend () -> Unit): Chat =
+        database.withTransaction {
+            update()
+            chatDao.getChat(chatId)?.toChat() ?: throw ChatNotFound("Chat with $chatId not found")
+        }
 
 }
