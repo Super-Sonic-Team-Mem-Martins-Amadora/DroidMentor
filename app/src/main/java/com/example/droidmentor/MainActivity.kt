@@ -35,7 +35,6 @@ import com.example.droidmentor.ui.viewmodels.SettingsViewModel
 import com.example.droidmentor.ui.viewmodels.ChatViewModel
 import com.example.droidmentor.ui.viewmodels.SidebarViewModel
 
-
 class MainActivity : ComponentActivity() {
     private val dependencies: DependenciesContainer by lazy {
         application as DependenciesContainer
@@ -230,6 +229,7 @@ class MainActivity : ComponentActivity() {
                         enterTransition = { scaleIn(tween(1000)) },
                         exitTransition = { scaleOut(tween(1000)) }) {
                         Easter(
+                            settingsRepo = dependencies.settingsRepository,
                             onBack = {
                                 navController.safePopBackStack()
                             }

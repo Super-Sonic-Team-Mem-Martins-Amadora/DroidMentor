@@ -90,7 +90,7 @@ fun SettingsScreenView(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp)
+                    .height(100.dp)
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
@@ -238,7 +238,10 @@ private fun ApiKeyContent(
                 enabled = !isLoading,
                 isError = isError,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { onSend(input) }),
+                keyboardActions = KeyboardActions(onDone = {
+                    onSend(input)
+                    input = ""
+                }),
                 trailingIcon = {
                     if (isLoading) {
                         CircularProgressIndicator(
