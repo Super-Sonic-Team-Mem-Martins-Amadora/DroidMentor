@@ -1,13 +1,12 @@
 package com.example.droidmentor.ui.viewmodels
 
-import android.content.res.Resources
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.droidmentor.core.exceptions.UnrecoverablePersistenceException
-import com.example.droidmentor.core.repositoriesinterfaces.SettingsRepositoryInterface
+import com.example.droidmentor.core.repositoriesinterfaces.DataStoreInterface
 import com.example.droidmentor.core.repositoriesinterfaces.TextSize
 import com.example.droidmentor.core.servicesinterface.AiServicesInterface
 import com.example.droidmentor.ui.viewmodels.viewmodelstates.SettingsState
@@ -21,7 +20,7 @@ import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
 class SettingsViewModel(
-    val settingsRepository: SettingsRepositoryInterface,
+    val settingsRepository: DataStoreInterface,
     val aiService: AiServicesInterface
 ) : ViewModel() {
     val state = MutableStateFlow<SettingsState>(SettingsState.Content)
@@ -113,7 +112,7 @@ class SettingsViewModel(
 
     companion object {
         fun factory (
-            settingsRepository: SettingsRepositoryInterface,
+            settingsRepository: DataStoreInterface,
             aiService: AiServicesInterface
         ): ViewModelProvider.Factory =
             viewModelFactory {

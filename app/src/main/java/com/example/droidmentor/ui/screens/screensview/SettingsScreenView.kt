@@ -10,12 +10,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -27,8 +29,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -43,7 +47,6 @@ import com.example.droidmentor.ui.components.IconButton
 import com.example.droidmentor.ui.components.headerSize
 import com.example.droidmentor.ui.theme.DroidMentorTheme
 import com.example.droidmentor.ui.viewmodels.viewmodelstates.SettingsState
-import org.w3c.dom.Text
 
 enum class SettingsDialog(val title: String) {
     Theme("Theme"),
@@ -177,7 +180,25 @@ private fun ThemeContent(
             label = option.label, onClick = {onSaveTheme(option.theme)},
             modifier = Modifier.fillMaxWidth(),
             enabled = enabled,
-            icon = { DroidIcon(iconFile = option.icon, iconSize = 24.dp, tint = Color.Unspecified, iconDesc = option.label) },
+            icon = {
+                val painter = painterResource(option.icon)
+                val d = 0.75.dp
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.padding(end = 2.dp)
+                ) {
+                    listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1, -1 to -1, -1 to 1, 1 to -1, 1 to 1)
+                        .forEach { (x, y) ->
+                            Icon(painter, null, Modifier.size(24.dp).offset(d * x, d * y), tint = Color.White)
+                        }
+                    Icon(
+                        painter,
+                        contentDescription = option.label,
+                        modifier = Modifier.size(24.dp),
+                        tint = Color.Unspecified
+                    )
+                }
+            },
             isSelected = selectedTheme == option.theme
         )
     }

@@ -8,22 +8,26 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
-import com.example.droidmentor.core.repositoriesinterfaces.SettingsRepositoryInterface
+import com.example.droidmentor.core.repositoriesinterfaces.DataStoreInterface
 import com.example.droidmentor.core.exceptions.UnrecoverablePersistenceException
 import com.example.droidmentor.core.repositoriesinterfaces.TextSize
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.json.Json
+import kotlin.time.Instant
 
-class DataStoreSettingsRepository(
+class DataStore(
     private val dataStore: DataStore<Preferences>
-) : SettingsRepositoryInterface {
+) : DataStoreInterface {
 
     //Nome das propriedades no ficheiro, must be private
      companion object {
          private val API_KEY = stringPreferencesKey("api_key")
         private val THEME = stringPreferencesKey("theme")
         private val CHATTEXTSIZE = stringPreferencesKey("chatsize")
+
+        private val MODELIMIT = stringPreferencesKey("model_limit")
 
         val corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }
     }
@@ -49,6 +53,12 @@ class DataStoreSettingsRepository(
             ?: TextSize.MEDIUM
     }
 
+    override val modelLimit: Flow<Map<String, Instant>> = preferences.map { preferences ->
+        preferences[MODELIMIT]
+            ?.let { runCatching { Json.decodeFromString<Map<String, Instant>>(it) }.getOrNull() }
+            ?: emptyMap()
+    }
+
     override suspend fun saveTheme(theme: String) {
         edit(errorMessage = "Failed to save theme") { preferences ->
             preferences[THEME] = theme
@@ -68,7 +78,27 @@ class DataStoreSettingsRepository(
 
     override suspend fun deleteAPIKey() =
         edit(errorMessage = "Failed to delete API Key") { preferences ->
-            preferences[API_KEY] = ""
+            preferences.remove(API_KEY)
+        }
+
+    override suspend fun saveModelLimit(limit: Pair<String, Instant>) =
+        edit(errorMessage = "Failed to save API Key") { preferences ->
+            val current = preferences[MODELIMIT]
+                ?.let { runCatching { Json.decodeFromString<Map<String, Long>>(it) }.getOrNull() }
+                .orEmpty()
+
+            preferences[MODELIMIT] = Json.encodeToString(current + limit)
+        }
+
+    override suspend fun deleteModelLimit(model: String) =
+        edit(errorMessage = "Failed to delete API Key") { preferences ->
+            val current = preferences[MODELIMIT]
+                ?.let { runCatching { Json.decodeFromString<Map<String, Instant>>(it) }.getOrNull() }
+                .orEmpty()
+
+            val updated = current - model
+            if (updated.isEmpty()) preferences.remove(MODELIMIT)
+            else preferences[MODELIMIT] = Json.encodeToString(updated)
         }
 
     //Usa para fazer alterações ao file
