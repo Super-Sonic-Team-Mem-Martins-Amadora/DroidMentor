@@ -9,8 +9,7 @@ import com.example.droidmentor.core.exceptions.NoConnectivityException
 import com.example.droidmentor.core.exceptions.PersistenceException
 import com.example.droidmentor.core.exceptions.RateLimitExceededException
 import com.example.droidmentor.core.exceptions.UnexpectedServiceException
-import com.example.droidmentor.core.repositoriesinterfaces.SettingsRepositoryInterface
-import com.example.droidmentor.datastore.DataStoreSettingsRepository
+import com.example.droidmentor.core.repositoriesinterfaces.DataStoreInterface
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
@@ -36,7 +35,7 @@ const val CHECK_API_KEY = "v1/models"
 
 class GeminiApi(
     private val client: HttpClient,
-    private val credentials: SettingsRepositoryInterface,
+    private val credentials: DataStoreInterface,
     private val throttle: ThrottleRegistry
 ) {
     // No SSE

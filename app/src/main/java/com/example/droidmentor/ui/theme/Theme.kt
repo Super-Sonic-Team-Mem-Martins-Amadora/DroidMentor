@@ -7,7 +7,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import com.example.droidmentor.core.repositoriesinterfaces.SettingsRepositoryInterface
+import com.example.droidmentor.core.repositoriesinterfaces.DataStoreInterface
 
 private val LightColorScheme = lightColorScheme(
     primary = Blue,
@@ -53,7 +53,7 @@ fun DroidMentorTheme(
 
 @Composable
 fun DroidMentorTheme(
-    settingsRepo: SettingsRepositoryInterface,
+    settingsRepo: DataStoreInterface,
     content: @Composable () -> Unit
 ) {
 

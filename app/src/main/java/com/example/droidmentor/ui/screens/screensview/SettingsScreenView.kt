@@ -6,15 +6,18 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -26,13 +29,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.droidmentor.R
+import com.example.droidmentor.core.repositoriesinterfaces.TextSize
 import com.example.droidmentor.ui.components.Dialog
 import com.example.droidmentor.ui.components.DroidButton
 import com.example.droidmentor.ui.components.DroidIcon
@@ -44,7 +50,8 @@ import com.example.droidmentor.ui.viewmodels.viewmodelstates.SettingsState
 
 enum class SettingsDialog(val title: String) {
     Theme("Theme"),
-    ApiKey("API Key")
+    ApiKey("API Key"),
+    FontSize("Font Size")
 }
 
 @Composable
@@ -54,7 +61,12 @@ fun SettingsScreenView(
     onEasterEgg: () -> Unit = {},
     onOpenAbout: () -> Unit = {},
     onSaveApiKey: (String) -> Unit = {},
+    onDeleteApiKey: () -> Unit = {},
     onSaveTheme: (String) -> Unit = {},
+    selectedTheme: String = "SYSTEM",
+    onSaveTextSize: (TextSize) -> Unit = {},
+    selectedFont: TextSize = TextSize.MEDIUM,
+    clearSaveStatus: () -> Unit = {},
     initialDialog: SettingsDialog? = null,
 ) {
     var openDialog by remember { mutableStateOf(initialDialog) }
@@ -108,6 +120,12 @@ fun SettingsScreenView(
                 modifier = Modifier.fillMaxWidth()
             )
             DroidButton(
+                label = "Font size",
+                onClick = { openDialog = SettingsDialog.FontSize },
+                alignLeft = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            DroidButton(
                 label = "About",
                 onClick = onOpenAbout,
                 alignLeft = true,
@@ -118,46 +136,72 @@ fun SettingsScreenView(
 
     openDialog?.let { dialog ->
         Dialog(
-            onDismissRequest = { openDialog = null },
+            onDismissRequest = {
+                openDialog = null
+                clearSaveStatus()
+            },
             confirmButton = {},
             title = dialog.title,
             content = {
+                Spacer(modifier = Modifier.height(10.dp))
                 when (dialog) {
-                    SettingsDialog.Theme -> ThemeContent(state, onSaveTheme)
-                    SettingsDialog.ApiKey -> ApiKeyContent(state, onSaveApiKey)
+                    SettingsDialog.Theme -> ThemeContent(state, selectedTheme, onSaveTheme)
+                    SettingsDialog.ApiKey -> ApiKeyContent(state, onSaveApiKey, onDeleteApiKey)
+                    SettingsDialog.FontSize -> FontSizeContent(state, selectedFont, onSaveTextSize)
                 }
             }
         )
     }
 }
 
+private data class ThemeOption(
+    val theme: String,
+    val label: String,
+    val icon: Int
+)
+
+private val themeOptions = listOf(
+    ThemeOption("SYSTEM", "System", R.drawable.tails),
+    ThemeOption("LIGHT", "Light", R.drawable.sonic),
+    ThemeOption("DARK", "Dark", R.drawable.shadow),
+)
+
 @Composable
 private fun ThemeContent(
     state: SettingsState,
+    selectedTheme: String,
     onSaveTheme: (String) -> Unit
 ) {
     val enabled = state !is SettingsState.Loading
 
-    DroidButton(
-        label = "System", onClick = { onSaveTheme("SYSTEM") },
-        modifier = Modifier.fillMaxWidth(),
-        enabled = enabled,
-        icon = { DroidIcon(iconFile = R.drawable.tails, iconSize = 24.dp, tint = Color.Unspecified, iconDesc = "system") },
 
-    )
-    DroidButton(
-        label = "Light", onClick = { onSaveTheme("LIGHT") },
-        modifier = Modifier.fillMaxWidth(),
-        enabled = enabled,
-        icon = { DroidIcon(iconFile = R.drawable.sonic, iconSize = 24.dp, tint = Color.Unspecified, iconDesc = "Light") },
-
-    )
-    DroidButton(
-        label = "Dark", onClick = { onSaveTheme("DARK") },
-        modifier = Modifier.fillMaxWidth(),
-        enabled = enabled,
-        icon = { DroidIcon(iconFile = R.drawable.shadow, iconSize = 24.dp, tint = Color.Unspecified, iconDesc = "Dark") },
-    )
+    themeOptions.forEach { option ->
+        DroidButton(
+            label = option.label, onClick = {onSaveTheme(option.theme)},
+            modifier = Modifier.fillMaxWidth(),
+            enabled = enabled,
+            icon = {
+                val painter = painterResource(option.icon)
+                val d = 0.75.dp
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.padding(end = 2.dp)
+                ) {
+                    listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1, -1 to -1, -1 to 1, 1 to -1, 1 to 1)
+                        .forEach { (x, y) ->
+                            Icon(painter, null, Modifier.size(24.dp).offset(d * x, d * y), tint = Color.White)
+                        }
+                    Icon(
+                        painter,
+                        contentDescription = option.label,
+                        modifier = Modifier.size(24.dp),
+                        tint = Color.Unspecified
+                    )
+                }
+            },
+            isSelected = selectedTheme == option.theme
+        )
+    }
 
     when (state) {
         is SettingsState.SaveSuccess -> StatusMessage(state.message, isError = false)
@@ -169,18 +213,12 @@ private fun ThemeContent(
 @Composable
 private fun ApiKeyContent(
     state: SettingsState,
-    onSend: (String) -> Unit
+    onSend: (String) -> Unit,
+    onDelete: () -> Unit
 ) {
     var input by remember { mutableStateOf("") }
     val isLoading = state is SettingsState.Loading
     val isError = state is SettingsState.SaveError
-
-    /*
-        val borderColor by animateColorAsState(
-            if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-            label = "apiKeyBorder"
-        )
-    */
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -232,11 +270,55 @@ private fun ApiKeyContent(
             modifier = Modifier.fillMaxWidth()
         )
 
+        DroidButton(
+            label = "Delete API key",
+            onClick = {
+                onDelete()
+            },
+            enabled = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+
         when (state) {
             is SettingsState.SaveSuccess -> StatusMessage(state.message, isError = false)
             is SettingsState.SaveError -> StatusMessage(state.message, isError = true)
             else -> {}
         }
+    }
+}
+
+private data class FontSizeOption(
+    val size: TextSize,
+    val label: String
+)
+
+private val fontSizeOptions = listOf(
+    FontSizeOption(TextSize.SMALL, "Small"),
+    FontSizeOption(TextSize.MEDIUM, "Medium"),
+    FontSizeOption(TextSize.LARGE, "Large"),
+)
+
+@Composable
+private fun FontSizeContent(
+    state: SettingsState,
+    selectedFont: TextSize,
+    onSaveTextSize: (TextSize) -> Unit
+) {
+    val enabled = state !is SettingsState.Loading
+
+    fontSizeOptions.forEach { option ->
+        DroidButton(
+            label = option.label, onClick = {onSaveTextSize(option.size)},
+            modifier = Modifier.fillMaxWidth(),
+            enabled = enabled,
+            isSelected = selectedFont == option.size
+        )
+    }
+
+    when (state) {
+        is SettingsState.SaveSuccess -> StatusMessage(state.message, isError = false)
+        is SettingsState.SaveError -> StatusMessage(state.message, isError = true)
+        else -> {}
     }
 }
 
@@ -304,7 +386,7 @@ fun SettingsApiKeySuccessPreview() {
 @Preview(showBackground = true)
 @Composable
 fun SettingsThemeSuccessPreview() {
-    DroidMentorTheme(darkTheme = true) {
+    DroidMentorTheme(darkTheme = false) {
         SettingsScreenView(
             state = SettingsState.SaveSuccess("Theme updated"),
             initialDialog = SettingsDialog.Theme

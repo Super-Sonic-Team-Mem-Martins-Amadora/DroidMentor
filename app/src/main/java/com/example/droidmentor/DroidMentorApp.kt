@@ -11,11 +11,11 @@ import com.example.droidmentor.adapters.gemini.GeminiApi
 import com.example.droidmentor.adapters.gemini.createGeminiHttpClient
 import com.example.droidmentor.adapters.gemini.defaultThrottleRegistry
 import com.example.droidmentor.core.repositoriesinterfaces.ChatRepositoryInterface
-import com.example.droidmentor.core.repositoriesinterfaces.SettingsRepositoryInterface
+import com.example.droidmentor.core.repositoriesinterfaces.DataStoreInterface
 import com.example.droidmentor.core.repositoriesinterfaces.MsgRepositoryInterface
 import com.example.droidmentor.core.servicesinterface.AiServicesInterface
 import com.example.droidmentor.database.DroidMentorDatabase
-import com.example.droidmentor.datastore.DataStoreSettingsRepository
+import com.example.droidmentor.datastore.DroidMentorDataStore
 import com.example.droidmentor.dependecies.repositories.ChatRepository
 import com.example.droidmentor.dependecies.repositories.GeminiRepository
 import com.example.droidmentor.dependecies.repositories.MsgRepository
@@ -26,9 +26,9 @@ import io.ktor.client.engine.okhttp.OkHttp
 
 class DroidMentorApp: Application(), DependenciesContainer {
 
-    private val settingsDataStore: DataStore<Preferences> by preferencesDataStore(
+    private val settingsDroidMentorDataStore: DataStore<Preferences> by preferencesDataStore(
         name = "settings",
-        corruptionHandler = DataStoreSettingsRepository.corruptionHandler
+        corruptionHandler = DroidMentorDataStore.corruptionHandler
     )
 
 
@@ -77,7 +77,7 @@ class DroidMentorApp: Application(), DependenciesContainer {
         GeminiRepository(database = database)
     }
 
-    override val settingsRepository: SettingsRepositoryInterface by lazy {
-        DataStoreSettingsRepository(dataStore = settingsDataStore)
+    override val settingsRepository: DataStoreInterface by lazy {
+        DroidMentorDataStore(dataStore = settingsDroidMentorDataStore)
     }
 }

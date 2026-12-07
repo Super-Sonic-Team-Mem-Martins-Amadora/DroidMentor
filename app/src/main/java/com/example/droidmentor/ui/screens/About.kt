@@ -124,13 +124,25 @@ fun About(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text(
-                    text = "Version $version",
-                    color = MaterialTheme.colorScheme.onPrimary,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontSize = 20.sp,
-                    modifier = Modifier.clickable{
-                        uriHandler.openUri(REPO_URL)
+                AboutCredits(
+                    label = "DroidMentor $version",
+                    onClick = { uriHandler.openUri("https://github.com/Super-Sonic-Team-Mem-Martins-Amadora/DroidMentor") },
+                    modifier = Modifier.fillMaxWidth(),
+                    avatar = {
+                        DroidIcon(
+                            iconFile = R.drawable.logo,
+                            iconSize = 50.dp,
+                            tint = Color.Unspecified,
+                            iconDesc = "DroidMentor",
+                        )
+                    },
+                    icon = {
+                        DroidIcon(
+                            iconFile = R.drawable.github,
+                            iconSize = 35.dp,
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                            iconDesc = "GitHub icon",
+                        )
                     },
                 )
 
@@ -174,7 +186,7 @@ fun About(
 @Preview(showBackground = true)
 @Composable
 fun AboutPreview(){
-    PreviewBox(padding = 0.dp, dark = false) {
+    PreviewBox(padding = 0.dp, dark = true) {
         About()
     }
 }

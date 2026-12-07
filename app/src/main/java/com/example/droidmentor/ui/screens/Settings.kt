@@ -16,6 +16,8 @@ fun Settings(
     onOpenAbout: () -> Unit = {}
 ) {
     val currentState by viewModel.state.collectAsStateWithLifecycle()
+    val currentTheme by viewModel.theme.collectAsStateWithLifecycle()
+    val currentFont by viewModel.chatTextSize.collectAsStateWithLifecycle()
 
     when (val state = currentState) {
         is SettingsState.Error -> ErrorScreen(state.error, viewModel::onRetry)
@@ -25,7 +27,12 @@ fun Settings(
             onEasterEgg = onEasterEgg,
             onOpenAbout = onOpenAbout,
             onSaveApiKey = viewModel::saveAPIKey,
-            onSaveTheme = viewModel::saveTheme
+            onSaveTheme = viewModel::saveTheme,
+            selectedTheme = currentTheme,
+            onSaveTextSize = viewModel::saveTextSize,
+            selectedFont = currentFont,
+            onDeleteApiKey = viewModel::deleteAPIKey,
+            clearSaveStatus = viewModel::clearSaveStatus
         )
     }
 }
