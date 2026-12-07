@@ -5,6 +5,7 @@ import androidx.compose.animation.core.EaseInOutCubic
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -61,6 +63,8 @@ import kotlin.time.Duration.Companion.milliseconds
 fun ChatScreenView(
     state: ChatScreenState,
     ball: Boolean = false,
+    models: List<PickerOption>,
+    pickModel: (id: String) -> Unit = {},
     bClick: () -> Unit = {},
     onSend: (String) -> Unit = {},
     onCopy: (name: String, content: String) -> Unit = {_, _ -> },
@@ -69,7 +73,7 @@ fun ChatScreenView(
     onRefresh: (String) -> Unit = {},
     onOpenSidebar: () -> Unit = {}
 ) {
-    val chattingDisabled = state is ChatScreenState.Chatting && !state.chatting
+    val chattingDisabled = state is ChatScreenState.Chatting && (!state.chatting || models.any { it.label == state.chat.model && it.disabled })
 
     val logosAlpha by animateFloatAsState(
         targetValue = if (state == ChatScreenState.NewChat) 1f else 0f,
@@ -180,7 +184,7 @@ fun ChatScreenView(
                                     color = MaterialTheme.colorScheme.surfaceDim,
                                     textAlign = TextAlign.Center,
                                 )
-                                Spacer(modifier = Modifier.height(110.dp))
+                                Spacer(modifier = Modifier.height(130.dp))
                             }
                         },
                         onCopy = { text ->
@@ -239,28 +243,38 @@ fun ChatScreenView(
                     }
                 }
             }
-            /*Picker(
-                label = "Pick a Model",
-                title = "Pick a Model",
-                options = TODO(),
-                modifier = TODO(),
-                initialPick = TODO(),
-                onPick = TODO()
-            )*/
-            ChatInput(
-                onSend = { msg ->
-                    Log.d("CHAT", msg)
-                    onSend(msg)
-                },
-                onValueChanged = onValueChangedMessage,
-                placeholder = if (state is ChatScreenState.NewChat) inputPlaceholder else null,
-                initialValue = getMessage(),
-                disabled = chattingDisabled,
-                modifier = Modifier
-                    .padding(15.dp)
-                    .height(90.dp)
-                    .align(Alignment.BottomCenter)
-            )
+            Column(
+                verticalArrangement = Arrangement.Bottom,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(15.dp)
+            ) {
+                if (!ball && models.isNotEmpty()) {
+                    Picker(
+                        label = if (state is ChatScreenState.Chatting) {
+                            state.chat.model
+                        } else "Pick a Model",
+                        title = "Pick an\nAI Model",
+                        options = models,
+                        modifier = Modifier,
+                        initialPick = if (state is ChatScreenState.Chatting) {
+                            models.find {
+                                it.label == state.chat.model
+                            }
+                        } else null,
+                        onPick = pickModel
+                    )
+                }
+                ChatInput(
+                    onSend = { msg ->
+                        Log.d("CHAT", msg)
+                        onSend(msg)
+                    },
+                    onValueChanged = onValueChangedMessage,
+                    placeholder = if (state is ChatScreenState.NewChat) inputPlaceholder else null,
+                    initialValue = getMessage(),
+                    disabled = chattingDisabled,
+                    modifier = Modifier.height(90.dp)
+                )
+            }
         }
     }
 }
@@ -385,10 +399,11 @@ class ChatViewPreviews {
     }
 
     @Composable
-    private fun PreviewOf(state: ChatScreenState) {
+    private fun PreviewOf(state: ChatScreenState, models: List<PickerOption> = listOf()) {
         DroidMentorTheme {
             ChatScreenView(
                 state = state,
+                models = models,
                 onCopy = {name, msg -> Log.d("ChatScreenView", "Copying $msg to $name")},
                 onRefresh = { Log.d("ChatScreenView", "refrshing $it")},
                 onSend = { Log.d("ChatScreenView", "Sending Message $it")}
@@ -416,6 +431,10 @@ class ChatViewPreviews {
                 ai = getUser(rng.nextInt(100), ais),
                 author = getUser(rng.nextInt(100), authors),
                 chatting = true
+            ),
+            listOf(
+                PickerOption("gemini-4", "gemini-4"),
+                PickerOption("gemini-3", "gemini-3")
             )
         )
     }
@@ -461,6 +480,7 @@ class ChatViewPreviews {
                     ),
                     chatting = true
                 ),
+                models = listOf(PickerOption("8", "8ball")),
                 onSend = {
                     msgs.add(
                         Msg(

@@ -58,11 +58,13 @@ fun Picker(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(4.dp).padding(start = 3.dp, end = 9.dp)
+            modifier = Modifier
+                .padding(4.dp)
+                .padding(start = 3.dp, end = 9.dp)
         ) {
             DroidIcon(
                 iconFile = R.drawable.picker,
-                iconSize = 20.dp,
+                iconSize = 21.dp,
                 iconDesc = "Model Picker",
                 //modifier = Modifier.size(24.dp)
             )
@@ -82,12 +84,19 @@ fun Picker(
         Dialog(
             onDismissRequest = {},
             confirmButton = {
-                picked?.let {
-                    pickedLabel = it.label
-                    onPick(it.id)
-                }
+                DroidButton(
+                    label = "Confirm",
+                    onClick = {
+                        picked?.let {
+                            pickedLabel = it.label
+                            onPick(it.id)
+                        }
+                        dialogOpen = false
+                    },
+                ) 
             },
             title = title,
+            titleLineHeight = 30.sp
         ) {
             Column {
                 options.forEach { option ->

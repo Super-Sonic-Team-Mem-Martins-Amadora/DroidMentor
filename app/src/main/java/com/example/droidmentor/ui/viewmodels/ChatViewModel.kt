@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.util.Log
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.util.fastMap
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -16,8 +17,14 @@ import com.example.droidmentor.Navigation
 import com.example.droidmentor.R
 import com.example.droidmentor.core.domain.Chat
 import com.example.droidmentor.core.domain.Msg
+import com.example.droidmentor.core.exceptions.APIKeyNotFoundException
+import com.example.droidmentor.core.exceptions.APIKeyNotValidException
+import com.example.droidmentor.core.exceptions.ChatNotFound
+import com.example.droidmentor.core.exceptions.RateLimitExceededException
 import com.example.droidmentor.core.repositoriesinterfaces.ChatRepositoryInterface
 import com.example.droidmentor.core.repositoriesinterfaces.MsgRepositoryInterface
+import com.example.droidmentor.core.servicesinterface.AiServicesInterface
+import com.example.droidmentor.ui.components.PickerOption
 import com.example.droidmentor.ui.viewmodels.viewmodelstates.ChatScreenState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -26,6 +33,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -33,6 +41,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.random.Random
@@ -41,6 +50,7 @@ import kotlin.time.Duration.Companion.milliseconds
 class ChatViewModel(
     private val chatRepository: ChatRepositoryInterface,
     private val msgRepository: MsgRepositoryInterface,
+    private val aiService: AiServicesInterface,
     private val clipboard: ClipboardManager,
     private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
@@ -63,6 +73,23 @@ class ChatViewModel(
     private val triggers = MutableSharedFlow<Trigger>(extraBufferCapacity = 1)
     private val chattingState = MutableStateFlow(ChattingState.Chatting)
 
+    private val _models = MutableStateFlow(
+        aiService
+            .getModels()
+            .mapIndexed { i, m ->
+                PickerOption(
+                    id = "$m-$i",
+                    label = m,
+                    disabled = false
+                )
+            }
+    )
+
+    val models = _models.asStateFlow()
+
+    private val _alerts = MutableStateFlow<ChatUser?>(null)
+
+    val alerts = _alerts.asStateFlow()
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val state: StateFlow<ChatScreenState> =
@@ -122,7 +149,39 @@ class ChatViewModel(
         }
         .onStart { if (trigger is Trigger.Retry) emit(ChatScreenState.LoadingChat) }
         .catch {
-            emit(ChatScreenState.Error(it))
+            when (it) {
+                is RateLimitExceededException -> {
+                    try {
+                        val chat = chatRepository.getChat(chatId)
+
+                        _models.update { models ->
+                            models.map { model ->
+                                if (model.label == chat.model) {
+                                    model.copy(disabled = true)
+                                } else {
+                                    model
+                                }
+                            }
+                        }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch(e: Exception) {
+                        Log.e("ChatViewModel", "Error in getting chat $chatId after RateLimitExcedded: $e")
+                    }
+                    emit(ChatScreenState.Error(it))
+                }
+                is APIKeyNotFoundException -> {
+
+                }
+                is APIKeyNotValidException -> {
+
+                }
+                is ChatNotFound -> {
+                    emit(ChatScreenState.LoadingChat)
+                    triggers.emit(Trigger.StartNew)
+                }
+                else -> emit(ChatScreenState.Error(it))
+            }
         }
 
     fun onValueChangeMessage(message: String) {
@@ -131,6 +190,10 @@ class ChatViewModel(
 
     fun getUserMessage(): String {
         return savedStateHandle.get<String>(MESSAGE_KEY) ?: ""
+    }
+
+    fun pickModel(id: String) {
+        val model = _models.value.find { it.id == id }?.label
     }
 
     suspend fun createChat() {
@@ -248,11 +311,9 @@ class ChatViewModel(
     fun onRetry() {
         val curState = state.value
         if (curState is ChatScreenState.Error) {
-            /*
-            TODO() check what happens if room returns empty
-            if (curState.error is UnrecoverablePersistenceException) {
+            if (curState.error is ChatNotFound) {
                 savedStateHandle.remove<String?>(Navigation.CHAT_ID_KEY)
-            }*/
+            }
             val id = savedStateHandle.get<String>(Navigation.CHAT_ID_KEY)
             triggers.tryEmit(id?.let { Trigger.Retry(it) } ?: Trigger.StartNew)
         }
@@ -345,6 +406,7 @@ class ChatViewModel(
         fun factory(
             chatRepository: ChatRepositoryInterface,
             msgRepository: MsgRepositoryInterface,
+            aiService: AiServicesInterface,
             clipboard: ClipboardManager,
         ): ViewModelProvider.Factory =
             viewModelFactory {
@@ -352,6 +414,7 @@ class ChatViewModel(
                     ChatViewModel(
                         chatRepository,
                         msgRepository,
+                        aiService,
                         clipboard,
                         createSavedStateHandle()
                     )

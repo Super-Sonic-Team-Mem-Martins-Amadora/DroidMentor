@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
 
@@ -27,6 +28,7 @@ fun Dialog(
     modifier: Modifier = Modifier,
     confirmButton: (@Composable ()-> Unit)? = null,
     title: String? = null,
+    titleLineHeight: TextUnit = TextUnit.Unspecified,
     content: (@Composable ()-> Unit)? = null
 ){
     AlertDialog(
@@ -59,6 +61,7 @@ fun Dialog(
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onPrimary,
                             textAlign = TextAlign.Center,
+                            lineHeight = titleLineHeight,
                             modifier = Modifier.fillMaxWidth()
                         )
                     }

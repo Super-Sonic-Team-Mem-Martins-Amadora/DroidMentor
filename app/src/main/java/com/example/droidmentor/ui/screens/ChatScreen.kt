@@ -22,6 +22,8 @@ fun ChatScreen(
             getMessage = viewModel::getUserMessage,
             onValueChangedMessage = viewModel::onValueChangeMessage,
             ball = viewModel.ball.collectAsStateWithLifecycle().value,
+            models = viewModel.models.collectAsStateWithLifecycle().value,
+            pickModel = viewModel::pickModel,
             onRefresh = viewModel::refresh,
             onOpenSidebar = onOpenSidebar
         )

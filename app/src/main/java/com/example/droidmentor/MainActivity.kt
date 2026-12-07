@@ -67,7 +67,8 @@ class MainActivity : ComponentActivity() {
                             factory = ChatViewModel.factory(
                                 chatRepository = dependencies.chatRepository,
                                 clipboard = dependencies.clipboardManager,
-                                msgRepository = dependencies.msgRepository
+                                msgRepository = dependencies.msgRepository,
+                                aiService = dependencies.aiService
                             )
                         )
                         ChatScreen(
@@ -89,7 +90,8 @@ class MainActivity : ComponentActivity() {
                             factory = ChatViewModel.factory(
                                 chatRepository = dependencies.chatRepository,
                                 clipboard = dependencies.clipboardManager,
-                                msgRepository = dependencies.msgRepository
+                                msgRepository = dependencies.msgRepository,
+                                aiService = dependencies.aiService
                             )
                         )
                         ChatScreen(
