@@ -22,6 +22,7 @@ class DataStoreSettingsRepository(
      companion object {
          private val API_KEY = stringPreferencesKey("api_key")
         private val THEME = stringPreferencesKey("theme")
+        private val CHATSIZE = stringPreferencesKey("chatsize")
 
         val corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }
     }
@@ -39,6 +40,10 @@ class DataStoreSettingsRepository(
 
     override val theme: Flow<String?> = preferences.map { preferences ->
         preferences[THEME] ?: "SYSTEM"
+    }
+
+    override val chatSize: Flow<Int?> = preferences.map { preferences ->
+        preferences[CHATSIZE] ?: "SYSTEM"
     }
 
     override suspend fun saveTheme(theme: String) {

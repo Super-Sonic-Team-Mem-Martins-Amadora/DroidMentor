@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "f1cabcbee39367c2f528f3ea98e124f0",
+    "identityHash": "5e94c7518a23118003140af01a706323",
     "entities": [
       {
         "tableName": "chat",
@@ -48,7 +48,7 @@
       },
       {
         "tableName": "msg",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `chatId` TEXT NOT NULL, `order` INTEGER NOT NULL, `content` TEXT NOT NULL, `isUser` INTEGER NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`chatId`) REFERENCES `chat`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `chatId` TEXT NOT NULL, `chat_order` INTEGER NOT NULL, `content` TEXT NOT NULL, `isUser` INTEGER NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`chatId`) REFERENCES `chat`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
         "fields": [
           {
             "fieldPath": "id",
@@ -64,7 +64,7 @@
           },
           {
             "fieldPath": "order",
-            "columnName": "order",
+            "columnName": "chat_order",
             "affinity": "INTEGER",
             "notNull": true
           },
@@ -101,11 +101,10 @@
             "name": "index_msg_chatId_order",
             "unique": true,
             "columnNames": [
-              "chatId",
-              "order"
+              "chatId"
             ],
             "orders": [],
-            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_msg_chatId_order` ON `${TABLE_NAME}` (`chatId`, `order`)"
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_msg_chatId_order` ON `${TABLE_NAME}` (`chatId`)"
           }
         ],
         "foreignKeys": [
@@ -173,7 +172,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'f1cabcbee39367c2f528f3ea98e124f0')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '5e94c7518a23118003140af01a706323')"
     ]
   }
 }

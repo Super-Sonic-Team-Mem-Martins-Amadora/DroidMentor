@@ -10,7 +10,11 @@ interface SettingsRepositoryInterface {
 
     val theme: Flow<String?>
 
+    val chatSize: Flow<Int?>
+
     suspend fun saveTheme(theme: String)
+
+    suspend fun saveChatSize(size: Int)
 
     suspend fun saveAPIKey(apiKey: String)
 
