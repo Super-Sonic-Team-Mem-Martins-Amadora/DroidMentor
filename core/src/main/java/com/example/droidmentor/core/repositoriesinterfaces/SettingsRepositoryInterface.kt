@@ -3,18 +3,22 @@ package com.example.droidmentor.core.repositoriesinterfaces
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 
-
+enum class TextSize {
+    SMALL,
+    MEDIUM,
+    BIG
+}
 
 interface SettingsRepositoryInterface {
     val apiKey: Flow<String?>
 
-    val theme: Flow<String?>
+    val theme: Flow<String>
 
-    val chatSize: Flow<Int?>
+    val chatTextSize: Flow<TextSize>
 
     suspend fun saveTheme(theme: String)
 
-    suspend fun saveChatSize(size: Int)
+    suspend fun saveChatTextSize(size: TextSize)
 
     suspend fun saveAPIKey(apiKey: String)
 
