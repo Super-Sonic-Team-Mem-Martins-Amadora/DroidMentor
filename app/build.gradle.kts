@@ -47,6 +47,8 @@ room {
 
 dependencies {
     implementation(project(":core"))
+    implementation(libs.multiplatform.markdown.renderer.m3)
+    implementation(libs.markdown)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.foundation.layout)
     implementation(libs.androidx.compose.material3)

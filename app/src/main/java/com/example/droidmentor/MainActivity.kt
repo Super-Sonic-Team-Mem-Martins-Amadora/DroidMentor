@@ -50,13 +50,14 @@ class MainActivity : ComponentActivity() {
             ) {
                 val navController = rememberNavController()
 
-
+                /*
+                // PRINTS THE CURRENT NAVSTACK
                 LaunchedEffect(navController) {
                     navController.currentBackStack.collect { entries ->
                         val routes = entries.mapNotNull { it.destination.route }
                         Log.d("NavStack", routes.joinToString(" -> "))
                     }
-                }
+                }*/
 
                 NavHost(
                     navController,
@@ -70,7 +71,8 @@ class MainActivity : ComponentActivity() {
                                 chatRepository = dependencies.chatRepository,
                                 clipboard = dependencies.clipboardManager,
                                 msgRepository = dependencies.msgRepository,
-                                aiService = dependencies.aiService
+                                aiService = dependencies.aiService,
+                                dataStoreRepo = dependencies.settingsRepository
                             )
                         )
                         ChatScreen(
@@ -93,7 +95,8 @@ class MainActivity : ComponentActivity() {
                                 chatRepository = dependencies.chatRepository,
                                 clipboard = dependencies.clipboardManager,
                                 msgRepository = dependencies.msgRepository,
-                                aiService = dependencies.aiService
+                                aiService = dependencies.aiService,
+                                dataStoreRepo = dependencies.settingsRepository
                             )
                         )
                         ChatScreen(

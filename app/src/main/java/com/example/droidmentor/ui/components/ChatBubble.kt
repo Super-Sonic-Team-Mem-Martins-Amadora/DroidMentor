@@ -1,9 +1,6 @@
 package com.example.droidmentor.ui.components
 
-import android.content.ClipData
-import android.content.ClipboardManager
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -14,6 +11,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -24,13 +22,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.droidmentor.ChatUser
 import com.example.droidmentor.R
+import com.mikepenz.markdown.m3.Markdown
+import com.mikepenz.markdown.m3.markdownColor
+import com.mikepenz.markdown.m3.markdownTypography
 
 
 private val ChatBubbleShapeAI = RoundedCornerShape(0.dp, 20.dp, 20.dp, 20.dp)
@@ -61,8 +64,9 @@ fun Loading() {
 fun ChatBubble(
     content: String,
     isUser: Boolean,
-    canCopy: Boolean = !isUser,
     modifier: Modifier = Modifier,
+    textSize: TextUnit = TextUnit.Unspecified,
+    canCopy: Boolean = !isUser,
     isLoading: Boolean = false,
     author: ChatUser? = null,
     onRefresh: () -> Unit = {},
@@ -110,7 +114,7 @@ fun ChatBubble(
                         }
                     }
                     Icon(
-                        painterResource(it.resource),
+                        painter,
                         contentDescription = it.name,
                         modifier = Modifier.size(20.dp),
                         tint = it.iconColor ?: MaterialTheme.colorScheme.onPrimary
@@ -135,10 +139,21 @@ fun ChatBubble(
                 modifier = Modifier.padding(14.dp)
             ) {
                 if (hasText) {
-                    Text(
-                        text = content,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = textBubbleColor,
+                    val style = MaterialTheme.typography.bodyMedium.copy(fontSize = textSize)
+                    Markdown(
+                        content = content,
+                        modifier = Modifier.wrapContentSize(),
+                        typography = markdownTypography(
+                            text = style,
+                            paragraph = style,
+                            textLink = TextLinkStyles(
+                                style = style.toSpanStyle().copy(
+                                    textDecoration = TextDecoration.Underline,
+                                    color = MaterialTheme.colorScheme.tertiary,
+                                )
+                            )
+                        ),
+                        colors = markdownColor(text = textBubbleColor),
                     )
                 }
             }
@@ -168,20 +183,20 @@ fun ChatBubble(
                         onClick = onCopy,
                         modifier = Modifier.size(35.dp)
                     )
-                }
-            }
-            if (isUser) {
-                IconButton(
-                    icon = {
-                        DroidIcon(
-                            iconFile = R.drawable.refresh,
-                            iconSize = 25.dp,
-                            iconDesc = "Refresh"
+                    if (isUser) {
+                        IconButton(
+                            icon = {
+                                DroidIcon(
+                                    iconFile = R.drawable.refresh,
+                                    iconSize = 25.dp,
+                                    iconDesc = "Refresh"
+                                )
+                            },
+                            onClick = onRefresh,
+                            modifier = Modifier.size(40.dp)
                         )
-                    },
-                    onClick = onRefresh,
-                    modifier = Modifier.size(40.dp)
-                )
+                    }
+                }
             }
         }
     }

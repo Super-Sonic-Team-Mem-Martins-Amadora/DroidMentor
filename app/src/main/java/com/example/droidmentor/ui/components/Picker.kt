@@ -4,14 +4,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchColors
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,12 +33,13 @@ fun Picker(
     title: String,
     options: List<PickerOption>,
     modifier: Modifier = Modifier,
-    initialPick: PickerOption? = null,
+    selected: PickerOption? = null,
     onPick: (id: String) -> Unit = {}
-){
+) {
     var dialogOpen by remember { mutableStateOf(false) }
-    var picked by remember { mutableStateOf(initialPick ?: options.firstOrNull()) }
-    var pickedLabel by remember { mutableStateOf(initialPick?.label ?: label) }
+    var pickedSwitch by remember { mutableStateOf(selected) }
+    
+    //Log.d("PICKER", "$label, $initialPick, $picked, $pickedLabel, $pickedSwitch")
 
     if (options.distinctBy { it.id }.size != options.size) {
         Box {
@@ -53,6 +52,7 @@ fun Picker(
         modifier = modifier,
         shape = RoundedCornerShape(20.dp, 20.dp, 20.dp, 20.dp),
         onClick = {
+            pickedSwitch = selected
             dialogOpen = !dialogOpen
         }
     ) {
@@ -72,7 +72,7 @@ fun Picker(
                 modifier = Modifier.width(10.dp)
             )
             Text(
-                text = pickedLabel,
+                text = selected?.label ?: label,
                 style = MaterialTheme.typography.bodySmall,
                 fontSize = 15.sp,
                 color = MaterialTheme.colorScheme.surfaceDim
@@ -82,13 +82,14 @@ fun Picker(
     }
     if (dialogOpen) {
         Dialog(
-            onDismissRequest = {},
+            onDismissRequest = {
+                dialogOpen = false
+            },
             confirmButton = {
                 DroidButton(
                     label = "Confirm",
                     onClick = {
-                        picked?.let {
-                            pickedLabel = it.label
+                        pickedSwitch?.let {
                             onPick(it.id)
                         }
                         dialogOpen = false
@@ -104,10 +105,10 @@ fun Picker(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Switch(
-                            checked = (option.id == picked?.id),
+                            checked = (option.id == pickedSwitch?.id),
                             onCheckedChange = {
                                 if (it) {
-                                    picked = option
+                                    pickedSwitch = option
                                 }
                             },
                             enabled = !option.disabled,

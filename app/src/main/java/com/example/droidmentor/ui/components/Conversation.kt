@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -18,17 +17,17 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.example.droidmentor.ChatUser
 import com.example.droidmentor.R
-import com.example.droidmentor.core.domain.Chat
 import com.example.droidmentor.core.domain.Msg
-import java.time.LocalDateTime
 
 @Composable
 fun Conversation(
     messages: List<Msg>,
     modifier: Modifier = Modifier,
+    textSize: TextUnit = TextUnit.Unspecified,
     ai: ChatUser? = null,
     author: ChatUser? = null,
     onRefresh: (String) -> Unit = {},
@@ -62,13 +61,14 @@ fun Conversation(
                     ChatBubble(
                         msg.content,
                         msg.isUser,
-                        canCopy(msg),
+                        textSize = textSize,
+                        canCopy = canCopy(msg),
                         author = if (msg.isUser) author else ai,
                         onRefresh = {
                             onRefresh(msg.id)
                         },
                         onCopy = {
-                            if (!msg.isUser) onCopy(msg.content)
+                            onCopy(msg.content)
                         },
                         isLoading = msg.id == "loading",
                         modifier = Modifier.align(if (msg.isUser) Alignment.CenterEnd else Alignment.CenterStart)

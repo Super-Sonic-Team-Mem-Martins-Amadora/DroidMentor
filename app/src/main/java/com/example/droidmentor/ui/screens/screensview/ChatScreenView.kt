@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -42,6 +41,7 @@ import com.example.droidmentor.ChatUser
 import com.example.droidmentor.R
 import com.example.droidmentor.core.domain.Chat
 import com.example.droidmentor.core.domain.Msg
+import com.example.droidmentor.core.repositoriesinterfaces.TextSize
 import com.example.droidmentor.ui.components.ChatAlertDialog
 import com.example.droidmentor.ui.components.ChatInput
 import com.example.droidmentor.ui.components.Conversation
@@ -67,6 +67,7 @@ fun ChatScreenView(
     ball: Boolean = false,
     models: List<PickerOption>,
     alert: ChatAlert? = null,
+    textSize: TextSize = TextSize.MEDIUM,
     dismissAlert: () -> Unit = {},
     pickModel: (id: String) -> Unit = {},
     bClick: () -> Unit = {},
@@ -84,6 +85,12 @@ fun ChatScreenView(
         animationSpec = tween(durationMillis = 500, easing = EaseInOutCubic),
         label = "logosFade"
     )
+
+    val fontSize = when (textSize) {
+        TextSize.LARGE -> MaterialTheme.typography.bodyLarge.fontSize
+        TextSize.MEDIUM -> MaterialTheme.typography.bodyMedium.fontSize
+        TextSize.SMALL -> MaterialTheme.typography.bodySmall.fontSize
+    }
 
     var click by remember { mutableIntStateOf(0) }
     val uriHandler = LocalUriHandler.current
@@ -172,6 +179,7 @@ fun ChatScreenView(
                     }
                     Conversation(
                         msgs,
+                        textSize = fontSize,
                         ai = state.ai,
                         author = state.author,
                         onRefresh = { id ->
@@ -194,7 +202,7 @@ fun ChatScreenView(
                         onCopy = { text ->
                             onCopy("Message", text)
                         },
-                        canCopy = { msg -> !msg.isUser },
+                        canCopy = { msg -> msg.content.isNotBlank() },
                         modifier = Modifier.padding(horizontal = 10.dp)
                     )
                 }
@@ -254,18 +262,20 @@ fun ChatScreenView(
                 val pickerDisabled = (
                     ball ||
                     models.isEmpty() ||
-                    (state is ChatScreenState.Chatting && state.chat.model != "8ball")
+                    (state is ChatScreenState.Chatting && state.chat.model == "8ball")
                 )
+                
+                val pickerLabel = if (state is ChatScreenState.Chatting) {
+                    state.chat.model
+                } else "Pick a Model"
 
                 if (!pickerDisabled) {
                     Picker(
-                        label = if (state is ChatScreenState.Chatting) {
-                            state.chat.model
-                        } else "Pick a Model",
+                        label = pickerLabel,
                         title = "Pick an\nAI Model",
                         options = models,
                         modifier = Modifier,
-                        initialPick = if (state is ChatScreenState.Chatting) {
+                        selected = if (state is ChatScreenState.Chatting) {
                             models.find {
                                 it.label == state.chat.model
                             }
@@ -287,7 +297,7 @@ fun ChatScreenView(
             }
         }
     }
-    alert?.let { ChatAlertDialog(it, dismissAlert) }
+    alert?.let { ChatAlertDialog(it, dismissFunction = dismissAlert) }
 }
 
 @Suppress("Unused")

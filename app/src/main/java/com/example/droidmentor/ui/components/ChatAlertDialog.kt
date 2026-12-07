@@ -4,11 +4,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,8 +26,8 @@ import com.example.droidmentor.R
 @Composable
 fun ChatAlertDialog(
     chatAlert: ChatAlert,
-    dismissFunction: () -> Unit = {},
     modifier: Modifier = Modifier,
+    dismissFunction: () -> Unit = {},
 ){
 
     Dialog(
@@ -61,8 +58,8 @@ fun ChatAlertDialog(
                     verticalArrangement = Arrangement.Top
                 ) {
                     DroidIcon(
-                        iconFile = R.drawable.metal,
-                        iconSize = headerSize,
+                        iconFile = R.drawable.alert,
+                        iconSize = 64.dp,
                         iconDesc = "ChatAlert",
                         tint = Color.Unspecified
                     )

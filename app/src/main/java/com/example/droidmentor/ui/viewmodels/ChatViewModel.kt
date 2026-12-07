@@ -3,7 +3,9 @@ package com.example.droidmentor.ui.viewmodels
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.util.Log
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.util.fastMap
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -21,9 +23,12 @@ import com.example.droidmentor.core.domain.Msg
 import com.example.droidmentor.core.exceptions.APIKeyNotFoundException
 import com.example.droidmentor.core.exceptions.APIKeyNotValidException
 import com.example.droidmentor.core.exceptions.ChatNotFound
+import com.example.droidmentor.core.exceptions.DailyRateLimitExceededException
 import com.example.droidmentor.core.exceptions.RateLimitExceededException
 import com.example.droidmentor.core.repositoriesinterfaces.ChatRepositoryInterface
+import com.example.droidmentor.core.repositoriesinterfaces.DataStoreInterface
 import com.example.droidmentor.core.repositoriesinterfaces.MsgRepositoryInterface
+import com.example.droidmentor.core.repositoriesinterfaces.TextSize
 import com.example.droidmentor.core.servicesinterface.AiServicesInterface
 import com.example.droidmentor.ui.components.PickerOption
 import com.example.droidmentor.ui.viewmodels.viewmodelstates.ChatScreenState
@@ -40,6 +45,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -52,6 +58,7 @@ class ChatViewModel(
     private val chatRepository: ChatRepositoryInterface,
     private val msgRepository: MsgRepositoryInterface,
     private val aiService: AiServicesInterface,
+    private val dataStoreRepo: DataStoreInterface,
     private val clipboard: ClipboardManager,
     private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
@@ -88,6 +95,14 @@ class ChatViewModel(
                 )
             }
     )
+
+    val textSize: StateFlow<TextSize> =
+        dataStoreRepo.chatTextSize
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = TextSize.MEDIUM
+        )
 
     val models = _models.asStateFlow()
 
@@ -131,10 +146,10 @@ class ChatViewModel(
             val ballRoll = rng.nextInt(100)
 
             if (chattingState.value == ChattingState.Waiting) {
-                Log.e("HEYYYYY", "HEREEEEEE")
+                Log.e("ChatViewModel", "Waiting")
             }
             if (chattingState.value == ChattingState.Chatting) {
-                Log.e("HEYYYYY", "CHATTING")
+                Log.e("ChatViewModel", "Chatting")
             }
 
             currentModel = chat.model
@@ -196,6 +211,7 @@ class ChatViewModel(
 
     suspend fun createChat() {
         triggers.emit(Trigger.CreateChat)
+        if (ball.value) savedStateHandle.remove<Boolean>(BALL_KEY)
 
         val currentTitle = savedStateHandle.get<String>(MESSAGE_KEY) ?: "Untitled"
         val chat = Chat(
@@ -203,15 +219,6 @@ class ChatViewModel(
             model = if (ball.value) "8ball" else currentModel
         )
         chatRepository.addChat(chat)
-
-        viewModelScope.launch {
-            try {
-                val res = aiService.getAiTitle(currentTitle)
-                chatRepository.changeTitle(chat.id, res)
-            } catch (e: Exception) {
-
-            }
-        }
 
         savedStateHandle[Navigation.CHAT_ID_KEY] = chat.id
 
@@ -229,64 +236,87 @@ class ChatViewModel(
 
     fun sendMessage(message: String) {
         viewModelScope.launch {
-            try {
-                if (state.value is ChatScreenState.NewChat) createChat()
+            sendChatMessage(message)
+        }
+    }
 
-                val current = state.value
-                // maybe in the future allow the user to sned messages while waiting idk
-                if (current is ChatScreenState.Chatting && current.chatting) {
-                    chattingState.value = ChattingState.Waiting
-                    try {
-                        val reply = if (current.chat.model == BALL_MODEL) eightBall else replyAi
-                        send(current.chat, message, current.messages.size, reply)
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        Log.e("ChatViewModel", "Failed to get reply", e)
-                        throw e
-                    } finally {
-                        chattingState.value = ChattingState.Chatting
-                    }
-                } else {
-                    triggers.emit(Trigger.Error(IllegalStateException("SEND MESSAGE HAPPENED WITHOUT CHATTING OR STATE! ${state.value}")))
-                }
-            } catch (e: Exception) {
-                when (e) {
-                    is RateLimitExceededException -> {
-                        savedStateHandle.get<String>(Navigation.CHAT_ID_KEY)?.let {
+    private suspend fun sendChatMessage(message: String, sendToAi: (suspend (Chat, String) -> String) = replyAi, addMsg: Boolean = true) {
+        try {
+            var createdChat = false
+
+            if (state.value is ChatScreenState.NewChat) {
+                createChat()
+                createdChat = true
+            }
+
+            val current = state.value
+            // maybe in the future allow the user to sned messages while waiting idk
+            if (current is ChatScreenState.Chatting && current.chatting) {
+                chattingState.value = ChattingState.Waiting
+                try {
+                    val reply = if (current.chat.model == BALL_MODEL) eightBall else sendToAi
+                    val aiReply = send(current.chat, message, current.messages.size, reply, addMsg)
+
+                    if (createdChat) {
+                        viewModelScope.launch {
                             try {
-                                val chat = chatRepository.getChat(it)
-
-                                _models.update { models ->
-                                    models.map { model ->
-                                        if (model.label == chat.model) {
-                                            model.copy(disabled = true)
-                                        } else {
-                                            model
-                                        }
-                                    }
-                                }
-                            } catch (e: CancellationException) {
-                                throw e
+                                val res = aiService.getAiTitle(message, aiReply)
+                                chatRepository.changeTitle(current.chat.id, res)
                             } catch (e: Exception) {
-                                Log.e(
-                                    "ChatViewModel",
-                                    "Error in getting chat $it after RateLimitExcedded: $e"
-                                )
+                                Log.e("ChatViewMode", "Error generating title", e)
                             }
                         }
-                        _alerts.emit(ChatAlert("Rate Limit for AI Exceeded", "You've sent too many messages in the last minute!"))
                     }
-                    is APIKeyNotFoundException -> {
-                        Log.e("HERERERERRERERERE", "Not found api key")
-                        _alerts.emit(ChatAlert("No API key!", "Make sure to set up an API key in settings!"))
-                    }
-                    is APIKeyNotValidException -> {
-                        Log.e("HERERERERRERERERE", "Not valid api key")
-                        _alerts.emit(ChatAlert("API key not valid!", "Make sure the API key for the AI is correct."))
-                    }
-                    else -> triggers.emit(Trigger.Error(e))
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.e("ChatViewModel", "Failed to get reply", e)
+                    throw e
+                } finally {
+                    chattingState.value = ChattingState.Chatting
                 }
+            } else {
+                triggers.emit(Trigger.Error(IllegalStateException("SEND MESSAGE HAPPENED WITHOUT CHATTING OR STATE! ${state.value}")))
+            }
+        } catch (e: Exception) {
+            when (e) {
+                is DailyRateLimitExceededException -> {
+                    savedStateHandle.get<String>(Navigation.CHAT_ID_KEY)?.let {
+                        try {
+                            val chat = chatRepository.getChat(it)
+
+                            _models.update { models ->
+                                models.map { model ->
+                                    if (model.label == chat.model) {
+                                        model.copy(disabled = true)
+                                    } else {
+                                        model
+                                    }
+                                }
+                            }
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            Log.e(
+                                "ChatViewModel",
+                                "Error in getting chat $it after RateLimitExcedded: $e"
+                            )
+                        }
+                    }
+                    _alerts.emit(ChatAlert("Daily Limit for AI Exceeded", "You've sent too many messages for today!!"))
+                }
+                is RateLimitExceededException -> {
+                    _alerts.emit(ChatAlert("Rate Limit for AI Exceeded", "You've sent too many messages in the last minute!"))
+                }
+                is APIKeyNotFoundException -> {
+                    Log.e("HERERERERRERERERE", "Not found api key")
+                    _alerts.emit(ChatAlert("No API key!", "Make sure to set up an API key in settings!"))
+                }
+                is APIKeyNotValidException -> {
+                    Log.e("HERERERERRERERERE", "Not valid api key")
+                    _alerts.emit(ChatAlert("API key not valid!", "Make sure the API key for the AI is correct."))
+                }
+                else -> triggers.emit(Trigger.Error(e))
             }
         }
     }
@@ -296,19 +326,22 @@ class ChatViewModel(
         message: String,
         nMessages: Int,
         replyFun: suspend (Chat, String) -> String,
-    ) {
-        msgRepository.addMsg(
-            Msg(
-                content = message,
-                order = nMessages+1,
-                chatId = chat.id,
-                isUser = true
+        addMsg: Boolean = true,
+    ): String {
+        if (addMsg) {
+            msgRepository.addMsg(
+                Msg(
+                    content = message,
+                    order = nMessages+1,
+                    chatId = chat.id,
+                    isUser = true
+                )
             )
-        )
 
-        savedStateHandle.remove<String>(MESSAGE_KEY)
+            savedStateHandle.remove<String>(MESSAGE_KEY)
+        }
 
-        val reply = replyFun(chat, message)
+        var reply = replyFun(chat, message)
 
         if (chat.model == BALL_MODEL) {
             msgRepository.addMsg(
@@ -319,7 +352,11 @@ class ChatViewModel(
                     isUser = false
                 )
             )
+
+            reply = ""
         }
+
+        return reply
     }
 
 
@@ -330,7 +367,14 @@ class ChatViewModel(
             viewModelScope.launch {
                 val msg = msgRepository.getMsg(messageId)
                 val deleteMessages = currentState.messages.filter { it.order > (msg?.order ?: 0) }
-                aiService.refresh(currentState.chat, messageId, deleteMessages.map { it.id })
+
+                sendChatMessage(
+                    "",
+                    { _, _ ->
+                        aiService.refresh(currentState.chat, messageId, deleteMessages.map { it.id })
+                    },
+                    false
+                )
             }
         }
     }
@@ -452,6 +496,7 @@ class ChatViewModel(
             chatRepository: ChatRepositoryInterface,
             msgRepository: MsgRepositoryInterface,
             aiService: AiServicesInterface,
+            dataStoreRepo: DataStoreInterface,
             clipboard: ClipboardManager,
         ): ViewModelProvider.Factory =
             viewModelFactory {
@@ -460,6 +505,7 @@ class ChatViewModel(
                         chatRepository,
                         msgRepository,
                         aiService,
+                        dataStoreRepo,
                         clipboard,
                         createSavedStateHandle()
                     )

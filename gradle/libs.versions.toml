@@ -12,6 +12,8 @@ activityCompose = "1.13.0"
 kotlin = "2.4.10"
 composeBom = "2026.02.01"
 foundationLayout = "1.12.1"
+markdown = "0.7.18"
+multiplatformMarkdownRendererM3 = "0.46.0"
 navigationCompose = "2.10.2"
 ksp = "2.3.13"
 room = "2.8.5"
@@ -53,7 +55,9 @@ androidx-compose-foundation-layout = { group = "androidx.compose.foundation", na
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
+markdown = { module = "org.jetbrains:markdown", version.ref = "markdown" }
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
+multiplatform-markdown-renderer-m3 = { module = "com.mikepenz:multiplatform-markdown-renderer-m3", version.ref = "multiplatformMarkdownRendererM3" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

@@ -12,7 +12,7 @@ interface AiServicesInterface {
 
     fun getDefaultModel(): String
 
-    suspend fun getAiTitle(firstMessage: String,model: String? = null): String
+    suspend fun getAiTitle(firstUserMessage: String, firstAIReply: String, model: String? = null): String
 
     suspend fun refresh(chat: Chat, messageId: String, delete: List<String>): String
 }

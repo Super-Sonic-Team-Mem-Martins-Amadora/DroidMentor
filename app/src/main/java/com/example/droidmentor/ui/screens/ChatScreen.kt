@@ -21,6 +21,7 @@ fun ChatScreen(
             onCopy = viewModel::copyText,
             getMessage = viewModel::getUserMessage,
             onValueChangedMessage = viewModel::onValueChangeMessage,
+            textSize = viewModel.textSize.collectAsStateWithLifecycle().value,
             ball = viewModel.ball.collectAsStateWithLifecycle().value,
             models = viewModel.models.collectAsStateWithLifecycle().value,
             alert = viewModel.alerts.collectAsStateWithLifecycle().value,
