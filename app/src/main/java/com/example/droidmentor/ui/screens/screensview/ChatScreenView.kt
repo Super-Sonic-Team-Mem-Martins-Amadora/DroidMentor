@@ -66,6 +66,7 @@ fun ChatScreenView(
     state: ChatScreenState,
     ball: Boolean = false,
     models: List<PickerOption>,
+    curMod: String? = null,
     alert: ChatAlert? = null,
     textSize: TextSize = TextSize.MEDIUM,
     dismissAlert: () -> Unit = {},
@@ -267,7 +268,7 @@ fun ChatScreenView(
                 
                 val pickerLabel = if (state is ChatScreenState.Chatting) {
                     state.chat.model
-                } else "Pick a Model"
+                } else curMod ?: "Pick a Model"
 
                 if (!pickerDisabled) {
                     Picker(
@@ -275,11 +276,9 @@ fun ChatScreenView(
                         title = "Pick an\nAI Model",
                         options = models,
                         modifier = Modifier,
-                        selected = if (state is ChatScreenState.Chatting) {
-                            models.find {
-                                it.label == state.chat.model
-                            }
-                        } else null,
+                        selected = models.find {
+                            it.label == pickerLabel
+                        },
                         onPick = pickModel
                     )
                 }

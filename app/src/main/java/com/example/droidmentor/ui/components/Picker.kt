@@ -1,5 +1,6 @@
 package com.example.droidmentor.ui.components
 
+import android.util.Log
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,9 +38,9 @@ fun Picker(
     onPick: (id: String) -> Unit = {}
 ) {
     var dialogOpen by remember { mutableStateOf(false) }
-    var pickedSwitch by remember { mutableStateOf(selected) }
+    var pickedSwitch by remember { mutableStateOf(selected ?: options.firstOrNull()) }
     
-    //Log.d("PICKER", "$label, $initialPick, $picked, $pickedLabel, $pickedSwitch")
+    Log.d("PICKER", "$label, $selected, $pickedSwitch")
 
     if (options.distinctBy { it.id }.size != options.size) {
         Box {
@@ -52,7 +53,7 @@ fun Picker(
         modifier = modifier,
         shape = RoundedCornerShape(20.dp, 20.dp, 20.dp, 20.dp),
         onClick = {
-            pickedSwitch = selected
+            pickedSwitch = selected ?: options.firstOrNull()
             dialogOpen = !dialogOpen
         }
     ) {

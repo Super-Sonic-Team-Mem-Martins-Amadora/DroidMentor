@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -140,21 +141,23 @@ fun ChatBubble(
             ) {
                 if (hasText) {
                     val style = MaterialTheme.typography.bodyMedium.copy(fontSize = textSize)
-                    Markdown(
-                        content = content,
-                        modifier = Modifier.wrapContentSize(),
-                        typography = markdownTypography(
-                            text = style,
-                            paragraph = style,
-                            textLink = TextLinkStyles(
-                                style = style.toSpanStyle().copy(
-                                    textDecoration = TextDecoration.Underline,
-                                    color = MaterialTheme.colorScheme.tertiary,
+                    SelectionContainer {
+                        Markdown(
+                            content = content,
+                            modifier = Modifier.wrapContentSize(),
+                            typography = markdownTypography(
+                                text = style,
+                                paragraph = style,
+                                textLink = TextLinkStyles(
+                                    style = style.toSpanStyle().copy(
+                                        textDecoration = TextDecoration.Underline,
+                                        color = MaterialTheme.colorScheme.tertiary,
+                                    )
                                 )
-                            )
-                        ),
-                        colors = markdownColor(text = textBubbleColor),
-                    )
+                            ),
+                            colors = markdownColor(text = textBubbleColor),
+                        )
+                    }
                 }
             }
         }

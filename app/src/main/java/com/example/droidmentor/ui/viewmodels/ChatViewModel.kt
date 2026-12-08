@@ -66,6 +66,8 @@ class ChatViewModel(
     //private val chatId = savedStateHandle.getStateFlow<String?>(Navigation.CHAT_ID_KEY, null)
     val ball = savedStateHandle.getStateFlow(BALL_KEY, false)
 
+    val currentModel = savedStateHandle.getStateFlow<String?>(MODEL_KEY, null)
+
     private sealed class Trigger {
 
         data object StartNew: Trigger()
@@ -83,10 +85,9 @@ class ChatViewModel(
     private val triggers = MutableSharedFlow<Trigger>(extraBufferCapacity = 1)
     private val chattingState = MutableStateFlow(ChattingState.Chatting)
 
-    private var currentModel: String = aiService.getDefaultModel()
 
     private val _models = MutableStateFlow(
-        (listOf(currentModel) + aiService.getModels().filterNot { it == currentModel })
+        getModels()
             .mapIndexed { i, m ->
                 PickerOption(
                     id = "$m-$i",
@@ -95,6 +96,16 @@ class ChatViewModel(
                 )
             }
     )
+
+    private fun getModels(): List<String> {
+        val selectedModel = (currentModel.value ?: aiService.getDefaultModel())
+
+        return aiService.getModels()
+            .filterNot{ it == selectedModel }
+            .let { models ->
+                listOf(selectedModel) + models
+            }
+    }
 
     val textSize: StateFlow<TextSize> =
         dataStoreRepo.chatTextSize
@@ -152,8 +163,6 @@ class ChatViewModel(
                 Log.e("ChatViewModel", "Chatting")
             }
 
-            currentModel = chat.model
-
             ChatScreenState.Chatting(
                 chat = chat,
                 messages = msgs,
@@ -190,16 +199,16 @@ class ChatViewModel(
 
     fun pickModel(id: String) {
         _models.value.find { it.id == id }?.label?.let {
-            if (it == currentModel) {
+            if (it == currentModel.value) {
                 return
             }
-            currentModel = it
+            savedStateHandle.set<String?>(MODEL_KEY, it)
 
             val currentState = state.value
 
             if (currentState is ChatScreenState.Chatting) {
                 viewModelScope.launch {
-                    chatRepository.changeModel(currentState.chat.id, currentModel)
+                    chatRepository.changeModel(currentState.chat.id, it)
                 }
             }
         }
@@ -216,7 +225,7 @@ class ChatViewModel(
         val currentTitle = savedStateHandle.get<String>(MESSAGE_KEY) ?: "Untitled"
         val chat = Chat(
             title = currentTitle,
-            model = if (ball.value) "8ball" else currentModel
+            model = if (ball.value) "8ball" else (currentModel.value ?: aiService.getDefaultModel())
         )
         chatRepository.addChat(chat)
 
@@ -420,6 +429,8 @@ class ChatViewModel(
     companion object {
         const val MESSAGE_KEY = "current_message"
         const val BALL_KEY = "ball"
+
+        const val MODEL_KEY = "model"
 
         const val BALL_MODEL = "8ball"
 
