@@ -63,7 +63,7 @@ fun AboutCredits(
                 }
                 Text(
                     text = label,
-                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                    color = MaterialTheme.colorScheme.outlineVariant,
                     style = MaterialTheme.typography.bodyLarge,
                     fontSize = 23.sp,
                     textAlign = TextAlign.Start,
@@ -84,7 +84,7 @@ fun AboutCredits(
 @Preview(showBackground = true)
 @Composable
 fun AboutCreditsPreviewIcons() {
-    PreviewBox(dark = true) {
+    PreviewBox(dark = false) {
         Column(
             modifier = Modifier.padding(10.dp, 0.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -115,6 +115,31 @@ fun AboutCreditsPreviewIcons() {
                             .background(Color.Magenta)
                     )
                 }
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun AboutCreditsPreviewTest() {
+    PreviewBox(dark = true) {
+        Column(
+            modifier = Modifier.padding(10.dp, 0.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ){
+            // With icon
+            AboutCredits(
+                label = "Icon",
+                onClick = {},
+                modifier = Modifier.fillMaxWidth(),
+                icon = {
+                    Box(
+                        modifier = Modifier
+                            .size(ButtonDefaults.IconSize)
+                            .background(Color.Magenta)
+                    )
+                },
             )
         }
     }

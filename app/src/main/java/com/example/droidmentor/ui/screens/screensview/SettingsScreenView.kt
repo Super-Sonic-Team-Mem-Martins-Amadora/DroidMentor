@@ -1,6 +1,7 @@
 package com.example.droidmentor.ui.screens.screensview
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -39,6 +41,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.droidmentor.R
 import com.example.droidmentor.core.repositoriesinterfaces.TextSize
+import com.example.droidmentor.ui.components.AboutCredits
 import com.example.droidmentor.ui.components.Dialog
 import com.example.droidmentor.ui.components.DroidButton
 import com.example.droidmentor.ui.components.DroidIcon
@@ -53,6 +56,8 @@ enum class SettingsDialog(val title: String) {
     ApiKey("API Key"),
     FontSize("Font Size")
 }
+
+
 
 @Composable
 fun SettingsScreenView(
@@ -70,6 +75,68 @@ fun SettingsScreenView(
     initialDialog: SettingsDialog? = null,
 ) {
     var openDialog by remember { mutableStateOf(initialDialog) }
+
+    data class SettingsOption(
+        val label: String,
+        val onClick: () -> Unit,
+        val icon: @Composable () -> Unit
+    )
+
+    val settingsOptions = listOf(
+
+        SettingsOption(
+            "Theme",
+            { openDialog = SettingsDialog.Theme },
+            {
+                Box(contentAlignment = Alignment.Center) {
+                    DroidIcon(
+                        iconFile = R.drawable.palette,
+                        iconDesc = "Pallete",
+                        iconSize = 48.dp,
+                    )
+                    DroidIcon(
+                        iconFile = R.drawable.colors_palette,
+                        iconDesc = "Color",
+                        iconSize = 48.dp,
+                        tint = Color.Unspecified
+                    )
+                }
+            }
+        ),
+        SettingsOption(
+            "API Key",
+            { openDialog = SettingsDialog.ApiKey },
+            {
+                DroidIcon(
+                    iconFile = R.drawable.key,
+                    iconDesc = "Color",
+                    iconSize = 48.dp,
+                )
+            }
+        ),
+        SettingsOption(
+            "Font size",
+            { openDialog = SettingsDialog.FontSize },
+            {
+                DroidIcon(
+                    iconFile = R.drawable.font,
+                    iconDesc = "Color",
+                    iconSize = 48.dp,
+                )
+            }
+        ),
+        SettingsOption(
+            "About",
+            onOpenAbout,
+            {
+                DroidIcon(
+                    iconFile = R.drawable.info,
+                    iconDesc = "Color",
+                    iconSize = 48.dp,
+                )
+            }
+        ),
+    )
 
     Scaffold(
         topBar = {
@@ -107,30 +174,14 @@ fun SettingsScreenView(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            DroidButton(
-                label = "Theme",
-                onClick = { openDialog = SettingsDialog.Theme },
-                alignLeft = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-            DroidButton(
-                label = "API Key",
-                onClick = { openDialog = SettingsDialog.ApiKey },
-                alignLeft = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-            DroidButton(
-                label = "Font size",
-                onClick = { openDialog = SettingsDialog.FontSize },
-                alignLeft = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-            DroidButton(
-                label = "About",
-                onClick = onOpenAbout,
-                alignLeft = true,
-                modifier = Modifier.fillMaxWidth()
-            )
+            settingsOptions.forEach {
+                AboutCredits(
+                    label = it.label,
+                    onClick = it.onClick,
+                    modifier = Modifier.fillMaxWidth(),
+                    icon = it.icon,
+                )
+            }
         }
     }
 
@@ -189,7 +240,9 @@ private fun ThemeContent(
                 ) {
                     listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1, -1 to -1, -1 to 1, 1 to -1, 1 to 1)
                         .forEach { (x, y) ->
-                            Icon(painter, null, Modifier.size(24.dp).offset(d * x, d * y), tint = Color.White)
+                            Icon(painter, null, Modifier
+                                .size(24.dp)
+                                .offset(d * x, d * y), tint = Color.White)
                         }
                     Icon(
                         painter,
@@ -278,6 +331,7 @@ private fun ApiKeyContent(
             onClick = {
                 onDelete()
             },
+            color = MaterialTheme.colorScheme.secondary,
             enabled = true,
             modifier = Modifier.fillMaxWidth()
         )
@@ -389,7 +443,7 @@ fun SettingsApiKeySuccessPreview() {
 @Preview(showBackground = true)
 @Composable
 fun SettingsThemeSuccessPreview() {
-    DroidMentorTheme(darkTheme = false) {
+    DroidMentorTheme(darkTheme = true) {
         SettingsScreenView(
             state = SettingsState.SaveSuccess("Theme updated"),
             initialDialog = SettingsDialog.Theme
