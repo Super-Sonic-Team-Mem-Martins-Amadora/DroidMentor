@@ -17,6 +17,8 @@ interface ChatRepositoryInterface {
 
     suspend fun changeTitle(chatId: String,title: String): Chat
 
+    suspend fun updateLastModified(chatId: String)
+
     suspend fun changeModel(chatId: String,model: String): Chat
 
 }

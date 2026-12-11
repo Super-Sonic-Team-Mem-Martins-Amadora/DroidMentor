@@ -11,6 +11,7 @@ import com.example.droidmentor.database.toChat
 import com.example.droidmentor.database.toEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import java.time.LocalDateTime
 
 class ChatRepository(
     private val database: DroidMentorDatabase
@@ -54,6 +55,11 @@ class ChatRepository(
     ): Chat
         = persistingSuspend("Error Changing the title of the Chat $chatId") {
             updateAndGet(chatId) { chatDao.changeTitle(chatId,title) }
+        }
+
+    override suspend fun updateLastModified(chatId: String) =
+        persistingSuspend("Error updating last modified of the Chat $chatId") {
+            chatDao.updateLastModified(chatId, LocalDateTime.now())
         }
 
     override suspend fun changeModel(

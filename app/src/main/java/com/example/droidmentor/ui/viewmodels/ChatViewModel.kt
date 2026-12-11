@@ -301,7 +301,7 @@ class ChatViewModel(
     fun sendMessage(message: String) {
         currentSendJob?.cancel()
         currentSendJob = viewModelScope.launch {
-            sendChatMessage(message,)
+            sendChatMessage(message)
         }
     }
 
@@ -408,6 +408,7 @@ class ChatViewModel(
 
             savedStateHandle.remove<String>(MESSAGE_KEY)
         }
+        chatRepository.updateLastModified(chat.id)
 
         var reply = replyFun(chat, message)
 

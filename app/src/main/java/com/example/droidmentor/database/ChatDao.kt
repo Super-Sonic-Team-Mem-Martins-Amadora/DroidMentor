@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
+import java.time.LocalDateTime
 
 @Dao
 interface ChatDao {
@@ -24,8 +25,11 @@ interface ChatDao {
     suspend fun deleteChat(chatId: String)
 
     @Query("UPDATE chat SET title = :title WHERE id = :chatId")
-    suspend fun changeTitle(chatId: String,title: String)
+    suspend fun changeTitle(chatId: String, title: String)
+
+    @Query("UPDATE chat SET lastDateModified = :lastDateModified WHERE id = :chatId")
+    suspend fun updateLastModified(chatId: String, lastDateModified: LocalDateTime)
 
     @Query("UPDATE chat SET model = :model WHERE id = :chatId")
-    suspend fun changeModel(chatId: String,model: String)
+    suspend fun changeModel(chatId: String, model: String)
 }
