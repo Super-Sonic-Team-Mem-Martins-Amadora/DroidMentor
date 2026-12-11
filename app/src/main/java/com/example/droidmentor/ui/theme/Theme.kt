@@ -8,6 +8,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.example.droidmentor.core.repositoriesinterfaces.DataStoreInterface
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 
 private val LightColorScheme = lightColorScheme(
     primary = Blue,
@@ -53,11 +55,11 @@ fun DroidMentorTheme(
 
 @Composable
 fun DroidMentorTheme(
+    initialTheme: String,
     settingsRepo: DataStoreInterface,
     content: @Composable () -> Unit
 ) {
-
-    val theme by settingsRepo.theme.collectAsState(initial = "SYSTEM")
+    val theme by settingsRepo.theme.collectAsState(initial = initialTheme)
 
     val colorScheme = when (theme) {
         "LIGHT" -> LightColorScheme

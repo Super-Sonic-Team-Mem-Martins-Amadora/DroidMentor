@@ -34,6 +34,8 @@ import com.example.droidmentor.ui.viewmodels.AllChatsViewModel
 import com.example.droidmentor.ui.viewmodels.SettingsViewModel
 import com.example.droidmentor.ui.viewmodels.ChatViewModel
 import com.example.droidmentor.ui.viewmodels.SidebarViewModel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 
 class MainActivity : ComponentActivity() {
     private val dependencies: DependenciesContainer by lazy {
@@ -44,8 +46,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        var firstTheme = ""
+        runBlocking {
+            firstTheme = dependencies.settingsRepository.theme.first()
+        }
         setContent {
             DroidMentorTheme(
+                initialTheme = firstTheme,
                 dependencies.settingsRepository
             ) {
                 val navController = rememberNavController()

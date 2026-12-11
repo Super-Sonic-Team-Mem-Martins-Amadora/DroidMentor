@@ -80,6 +80,19 @@ class ChatViewModel(
 
         data class Error(val e: Throwable): Trigger()
     }
+
+    private sealed class OptsTrigger {
+
+        data class Alert(val info: ChatAlert): OptsTrigger()
+
+        data object StopAlerts: OptsTrigger()
+
+        data class StartChat(val id: String): OptsTrigger()
+
+        data class Retry(val id: String): OptsTrigger()
+
+        data class Error(val e: Throwable): OptsTrigger()
+    }
     private enum class ChattingState { Waiting, Chatting }
 
     private val triggers = MutableSharedFlow<Trigger>(extraBufferCapacity = 1)
@@ -145,7 +158,7 @@ class ChatViewModel(
             initialValue = savedStateHandle.get<String>(Navigation.CHAT_ID_KEY)?.let { ChatScreenState.LoadingChat } ?: ChatScreenState.NewChat
         )
 
-    private fun getChattingFlow(trigger: Trigger, chatId: String): Flow<ChatScreenState> =
+    private fun getChattingFlow(ball, trigger: Trigger, chatId: String): Flow<ChatScreenState> =
         combine(
             msgRepository.getMsgs(chatId),
             chatRepository.getChatFlow(chatId),
