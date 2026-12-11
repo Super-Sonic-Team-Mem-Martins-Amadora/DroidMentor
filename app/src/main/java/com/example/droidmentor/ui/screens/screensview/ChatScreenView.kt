@@ -36,7 +36,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.droidmentor.ChatAlert
 import com.example.droidmentor.ChatUser
 import com.example.droidmentor.R
 import com.example.droidmentor.core.domain.Chat
@@ -55,6 +54,7 @@ import com.example.droidmentor.ui.components.PickerOption
 import com.example.droidmentor.ui.components.headerSize
 import com.example.droidmentor.ui.theme.DroidMentorTheme
 import com.example.droidmentor.ui.theme.comicSansFamily
+import com.example.droidmentor.ui.viewmodels.viewmodelstates.ChatOptionsState
 import com.example.droidmentor.ui.viewmodels.viewmodelstates.ChatScreenState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -64,12 +64,9 @@ import kotlin.time.Duration.Companion.milliseconds
 @Composable
 fun ChatScreenView(
     state: ChatScreenState,
-    ball: Boolean = false,
-    models: List<PickerOption>,
-    curMod: String? = null,
-    alert: ChatAlert? = null,
-    textSize: TextSize = TextSize.MEDIUM,
+    opts: ChatOptionsState,
     dismissAlert: () -> Unit = {},
+    openPicker: () -> Unit = {},
     pickModel: (id: String) -> Unit = {},
     bClick: () -> Unit = {},
     onSend: (String) -> Unit = {},
@@ -79,18 +76,18 @@ fun ChatScreenView(
     onRefresh: (String) -> Unit = {},
     onOpenSidebar: () -> Unit = {}
 ) {
-    val chattingDisabled = state is ChatScreenState.Chatting && (!state.chatting || models.any { it.label == state.chat.model && it.disabled })
+    val chattingDisabled = state is ChatScreenState.Chatting && (!state.chatting || opts.models.any { it.label == state.chat.model && it.disabled })
 
     val logosAlpha by animateFloatAsState(
-        targetValue = if (state == ChatScreenState.NewChat) 1f else 0f,
+        targetValue = if (state is ChatScreenState.NewChat) 1f else 0f,
         animationSpec = tween(durationMillis = 500, easing = EaseInOutCubic),
         label = "logosFade"
     )
 
-    val fontSize = when (textSize) {
-        TextSize.LARGE -> MaterialTheme.typography.bodyLarge.fontSize
-        TextSize.MEDIUM -> MaterialTheme.typography.bodyMedium.fontSize
-        TextSize.SMALL -> MaterialTheme.typography.bodySmall.fontSize
+    val typography = when (opts.textSize) {
+        TextSize.LARGE -> MaterialTheme.typography.bodyLarge
+        TextSize.MEDIUM -> MaterialTheme.typography.bodyMedium
+        TextSize.SMALL -> MaterialTheme.typography.bodySmall
     }
 
     var click by remember { mutableIntStateOf(0) }
@@ -139,7 +136,7 @@ fun ChatScreenView(
                     onClick = onOpenSidebar
                 )
             },
-            icon = if (state != ChatScreenState.NewChat) logo else null,
+            icon = if (state !is ChatScreenState.NewChat) logo else null,
             modifier = Modifier.padding(top = 20.dp).padding(horizontal = 20.dp)
         )
     }
@@ -180,7 +177,7 @@ fun ChatScreenView(
                     }
                     Conversation(
                         msgs,
-                        textSize = fontSize,
+                        typography = typography,
                         ai = state.ai,
                         author = state.author,
                         onRefresh = { id ->
@@ -226,18 +223,18 @@ fun ChatScreenView(
                             label = {
                                 Box {
                                     Text(
-                                        text = if (ball) "8Ball" else "DroidMentor",
+                                        text = if (opts.ball) "8Ball" else "DroidMentor",
                                         style = TextStyle(
                                             color = MaterialTheme.colorScheme.primaryContainer,
                                             fontFamily = comicSansFamily,
                                             fontWeight = FontWeight.Bold,
-                                            fontSize = if (ball) 100.sp else 52.sp,
+                                            fontSize = if (opts.ball) 100.sp else 52.sp,
                                             lineHeight = 24.sp,
                                             letterSpacing = 0.5.sp
                                         ),
                                     )
                                     Text(
-                                        text = if (ball) "8Ball" else "DroidMentor",
+                                        text = if (opts.ball) "8Ball" else "DroidMentor",
                                         style = TextStyle(
                                             color = MaterialTheme.colorScheme.primary,
                                             drawStyle = Stroke(
@@ -245,7 +242,7 @@ fun ChatScreenView(
                                             ),
                                             fontFamily = comicSansFamily,
                                             fontWeight = FontWeight.Bold,
-                                            fontSize = if (ball) 100.sp else 52.sp,
+                                            fontSize = if (opts.ball) 100.sp else 52.sp,
                                             lineHeight = 24.sp,
                                             letterSpacing = 0.5.sp
                                         ),
@@ -261,24 +258,25 @@ fun ChatScreenView(
                 modifier = Modifier.align(Alignment.BottomCenter).padding(15.dp)
             ) {
                 val pickerDisabled = (
-                    ball ||
-                    models.isEmpty() ||
+                    opts.ball ||
+                    opts.models.isEmpty() ||
                     (state is ChatScreenState.Chatting && state.chat.model == "8ball")
                 )
                 
                 val pickerLabel = if (state is ChatScreenState.Chatting) {
                     state.chat.model
-                } else curMod ?: "Pick a Model"
+                } else opts.curMod ?: "Pick a Model"
 
                 if (!pickerDisabled) {
                     Picker(
                         label = pickerLabel,
                         title = "Pick an\nAI Model",
-                        options = models,
+                        options = opts.models,
                         modifier = Modifier,
-                        selected = models.find {
+                        selected = opts.models.find {
                             it.label == pickerLabel
                         },
+                        openPicker = openPicker,
                         onPick = pickModel
                     )
                 }
@@ -296,7 +294,7 @@ fun ChatScreenView(
             }
         }
     }
-    alert?.let { ChatAlertDialog(it, dismissFunction = dismissAlert) }
+    opts.alert?.let { ChatAlertDialog(it, dismissFunction = dismissAlert) }
 }
 
 @Suppress("Unused")
@@ -423,7 +421,13 @@ class ChatViewPreviews {
         DroidMentorTheme {
             ChatScreenView(
                 state = state,
-                models = models,
+                opts = ChatOptionsState(
+                    ball = false,
+                    textSize = TextSize.MEDIUM,
+                    curMod = "idk_model",
+                    models = models,
+                    alert = null
+                ),
                 onCopy = {name, msg -> Log.d("ChatScreenView", "Copying $msg to $name")},
                 onRefresh = { Log.d("ChatScreenView", "refrshing $it")},
                 onSend = { Log.d("ChatScreenView", "Sending Message $it")}
@@ -500,7 +504,13 @@ class ChatViewPreviews {
                     ),
                     chatting = true
                 ),
-                models = listOf(PickerOption("8", "8ball")),
+                opts = ChatOptionsState(
+                    ball = false,
+                    textSize = TextSize.MEDIUM,
+                    curMod = "8ball",
+                    models = listOf(PickerOption("8", "8ball")),
+                    alert = null
+                ),
                 onSend = {
                     msgs.add(
                         Msg(

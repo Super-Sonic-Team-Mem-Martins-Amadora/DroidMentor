@@ -25,6 +25,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.TextUnit
@@ -66,7 +67,7 @@ fun ChatBubble(
     content: String,
     isUser: Boolean,
     modifier: Modifier = Modifier,
-    textSize: TextUnit = TextUnit.Unspecified,
+    typography: TextStyle = MaterialTheme.typography.bodyMedium,
     canCopy: Boolean = !isUser,
     isLoading: Boolean = false,
     author: ChatUser? = null,
@@ -140,16 +141,15 @@ fun ChatBubble(
                 modifier = Modifier.padding(14.dp)
             ) {
                 if (hasText) {
-                    val style = MaterialTheme.typography.bodyMedium.copy(fontSize = textSize)
                     SelectionContainer {
                         Markdown(
                             content = content,
                             modifier = Modifier.wrapContentSize(),
                             typography = markdownTypography(
-                                text = style,
-                                paragraph = style,
+                                text = typography,
+                                paragraph = typography,
                                 textLink = TextLinkStyles(
-                                    style = style.toSpanStyle().copy(
+                                    style = typography.toSpanStyle().copy(
                                         textDecoration = TextDecoration.Underline,
                                         color = MaterialTheme.colorScheme.tertiary,
                                     )

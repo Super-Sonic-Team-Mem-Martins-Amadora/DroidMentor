@@ -35,12 +35,11 @@ fun Picker(
     options: List<PickerOption>,
     modifier: Modifier = Modifier,
     selected: PickerOption? = null,
+    openPicker: () -> Unit = {},
     onPick: (id: String) -> Unit = {}
 ) {
     var dialogOpen by remember { mutableStateOf(false) }
     var pickedSwitch by remember { mutableStateOf(selected ?: options.firstOrNull()) }
-    
-    Log.d("PICKER", "$label, $selected, $pickedSwitch")
 
     if (options.distinctBy { it.id }.size != options.size) {
         Box {
@@ -54,6 +53,7 @@ fun Picker(
         shape = RoundedCornerShape(20.dp, 20.dp, 20.dp, 20.dp),
         onClick = {
             pickedSwitch = selected ?: options.firstOrNull()
+            openPicker()
             dialogOpen = !dialogOpen
         }
     ) {

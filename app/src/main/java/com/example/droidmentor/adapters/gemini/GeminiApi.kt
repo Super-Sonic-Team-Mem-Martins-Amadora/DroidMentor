@@ -84,7 +84,7 @@ private fun HttpResponse.toAiServiceException(body: String): AiServiceException 
     val message = "Gemini request failed ($status, $body)"
     return when {
         status == HttpStatusCode.Unauthorized ||
-                status == HttpStatusCode.Forbidden -> APIKeyNotValidException("API Key is not valid ($status, $body)")
+        status == HttpStatusCode.Forbidden -> APIKeyNotValidException("API Key is not valid ($status, $body)")
         status == HttpStatusCode.BadRequest && body.contains("API_KEY_INVALID") -> APIKeyNotValidException("API Key is not valid ($status, $body)")
         status == HttpStatusCode.TooManyRequests -> if (isDailyRateLimitExceeded(body)) {
             DailyRateLimitExceededException("Daily Limit exceeded for this model ($status, $body)")

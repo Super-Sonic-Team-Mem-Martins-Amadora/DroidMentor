@@ -3,10 +3,7 @@ package com.example.droidmentor.ui.viewmodels
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.util.Log
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.util.fastMap
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -31,15 +28,16 @@ import com.example.droidmentor.core.repositoriesinterfaces.MsgRepositoryInterfac
 import com.example.droidmentor.core.repositoriesinterfaces.TextSize
 import com.example.droidmentor.core.servicesinterface.AiServicesInterface
 import com.example.droidmentor.ui.components.PickerOption
+import com.example.droidmentor.ui.viewmodels.viewmodelstates.ChatOptionsState
 import com.example.droidmentor.ui.viewmodels.viewmodelstates.ChatScreenState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -48,11 +46,17 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.plus
+import kotlinx.datetime.todayIn
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.random.Random
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Instant
 
 class ChatViewModel(
     private val chatRepository: ChatRepositoryInterface,
@@ -64,9 +68,6 @@ class ChatViewModel(
 ) : ViewModel() {
 
     //private val chatId = savedStateHandle.getStateFlow<String?>(Navigation.CHAT_ID_KEY, null)
-    val ball = savedStateHandle.getStateFlow(BALL_KEY, false)
-
-    val currentModel = savedStateHandle.getStateFlow<String?>(MODEL_KEY, null)
 
     private sealed class Trigger {
 
@@ -81,33 +82,80 @@ class ChatViewModel(
         data class Error(val e: Throwable): Trigger()
     }
 
-    private sealed class OptsTrigger {
-
-        data class Alert(val info: ChatAlert): OptsTrigger()
-
-        data object StopAlerts: OptsTrigger()
-
-        data class StartChat(val id: String): OptsTrigger()
-
-        data class Retry(val id: String): OptsTrigger()
-
-        data class Error(val e: Throwable): OptsTrigger()
-    }
     private enum class ChattingState { Waiting, Chatting }
 
     private val triggers = MutableSharedFlow<Trigger>(extraBufferCapacity = 1)
-    private val chattingState = MutableStateFlow(ChattingState.Chatting)
 
+    var currentSendJob: Job? = null
+    private val chattingState = MutableStateFlow(if (currentSendJob == null) ChattingState.Chatting else ChattingState.Waiting)
+    private val ball = savedStateHandle.getStateFlow(BALL_KEY, false)
 
-    private val _models = MutableStateFlow(
-        getModels()
+    private val textSize: StateFlow<TextSize> =
+        dataStoreRepo.chatTextSize
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = TextSize.MEDIUM
+            )
+
+    private val currentModel = savedStateHandle.getStateFlow<String?>(MODEL_KEY, null)
+
+    init {
+        viewModelScope.launch {
+            checkAndUpdateRateLimits(dataStoreRepo.modelLimit.first())
+        }
+    }
+
+    private suspend fun checkAndUpdateRateLimits(models: Map<String, Instant>) {
+        models.forEach { (model, endTime) ->
+            if (endTime <= Clock.System.now()) {
+                dataStoreRepo.deleteModelLimit(model)
+            }
+        }
+    }
+    private val models = dataStoreRepo.modelLimit
+        .map {
+            getModels()
             .mapIndexed { i, m ->
                 PickerOption(
                     id = "$m-$i",
                     label = m,
-                    disabled = false
+                    disabled = it.containsKey(m)
                 )
             }
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = getModels()
+                .mapIndexed { i, m ->
+                    PickerOption(
+                        id = "$m-$i",
+                        label = m,
+                        disabled = false
+                    )
+                }
+        )
+
+    private val alerts = MutableStateFlow<ChatAlert?>(null)
+
+    val optsState = combine(ball, textSize, currentModel, models, alerts) { bal, tex, cur, mods, alr ->
+        ChatOptionsState(
+            ball = bal,
+            textSize = tex,
+            curMod = cur,
+            models = mods,
+            alert = alr
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = ChatOptionsState(
+            ball = ball.value,
+            textSize = textSize.value,
+            curMod = currentModel.value,
+            models = models.value,
+            alert = alerts.value
+        )
     )
 
     private fun getModels(): List<String> {
@@ -119,20 +167,6 @@ class ChatViewModel(
                 listOf(selectedModel) + models
             }
     }
-
-    val textSize: StateFlow<TextSize> =
-        dataStoreRepo.chatTextSize
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = TextSize.MEDIUM
-        )
-
-    val models = _models.asStateFlow()
-
-    private val _alerts = MutableStateFlow<ChatAlert?>(null)
-
-    val alerts = _alerts.asStateFlow()
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val state: StateFlow<ChatScreenState> =
@@ -158,7 +192,7 @@ class ChatViewModel(
             initialValue = savedStateHandle.get<String>(Navigation.CHAT_ID_KEY)?.let { ChatScreenState.LoadingChat } ?: ChatScreenState.NewChat
         )
 
-    private fun getChattingFlow(ball, trigger: Trigger, chatId: String): Flow<ChatScreenState> =
+    private fun getChattingFlow(trigger: Trigger, chatId: String): Flow<ChatScreenState> =
         combine(
             msgRepository.getMsgs(chatId),
             chatRepository.getChatFlow(chatId),
@@ -210,8 +244,16 @@ class ChatViewModel(
         return savedStateHandle.get<String>(MESSAGE_KEY) ?: ""
     }
 
+    fun openPicker() {
+        viewModelScope.launch {
+            dataStoreRepo.modelLimit.first().let {
+                checkAndUpdateRateLimits(it)
+            }
+        }
+    }
+
     fun pickModel(id: String) {
-        _models.value.find { it.id == id }?.label?.let {
+        models.value.find { it.id == id }?.label?.let {
             if (it == currentModel.value) {
                 return
             }
@@ -228,7 +270,7 @@ class ChatViewModel(
     }
 
     fun dismissAlert() {
-        _alerts.value = null
+        alerts.value = null
     }
 
     suspend fun createChat() {
@@ -257,12 +299,17 @@ class ChatViewModel(
     }
 
     fun sendMessage(message: String) {
-        viewModelScope.launch {
-            sendChatMessage(message)
+        currentSendJob?.cancel()
+        currentSendJob = viewModelScope.launch {
+            sendChatMessage(message,)
         }
     }
 
-    private suspend fun sendChatMessage(message: String, sendToAi: (suspend (Chat, String) -> String) = replyAi, addMsg: Boolean = true) {
+    private suspend fun sendChatMessage(
+        message: String,
+        sendToAi: (suspend (Chat, String) -> String) = replyAi,
+        addMsg: Boolean = true,
+    ) {
         try {
             var createdChat = false
 
@@ -307,15 +354,13 @@ class ChatViewModel(
                         try {
                             val chat = chatRepository.getChat(it)
 
-                            _models.update { models ->
-                                models.map { model ->
-                                    if (model.label == chat.model) {
-                                        model.copy(disabled = true)
-                                    } else {
-                                        model
-                                    }
-                                }
-                            }
+                            val pacificTime = TimeZone.of("America/Los_Angeles")
+                            val tomorrow = Clock.System
+                                .todayIn(pacificTime)
+                                .plus(1, DateTimeUnit.DAY)
+                                .atStartOfDayIn(pacificTime)
+
+                            dataStoreRepo.saveModelLimit(chat.model to tomorrow)
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
@@ -325,19 +370,20 @@ class ChatViewModel(
                             )
                         }
                     }
-                    _alerts.emit(ChatAlert("Daily Limit for AI Exceeded", "You've sent too many messages for today!!"))
+                    alerts.emit(ChatAlert("Daily Limit for AI Exceeded", "You've sent too many messages for today!!"))
                 }
                 is RateLimitExceededException -> {
-                    _alerts.emit(ChatAlert("Rate Limit for AI Exceeded", "You've sent too many messages in the last minute!"))
+                    alerts.emit(ChatAlert("Rate Limit for AI Exceeded", "You've sent too many messages in the last minute!"))
                 }
                 is APIKeyNotFoundException -> {
                     Log.e("HERERERERRERERERE", "Not found api key")
-                    _alerts.emit(ChatAlert("No API key!", "Make sure to set up an API key in settings!"))
+                    alerts.emit(ChatAlert("No API key!", "Make sure to set up an API key in settings!"))
                 }
                 is APIKeyNotValidException -> {
                     Log.e("HERERERERRERERERE", "Not valid api key")
-                    _alerts.emit(ChatAlert("API key not valid!", "Make sure the API key for the AI is correct."))
+                    alerts.emit(ChatAlert("API key not valid!", "Make sure the API key for the AI is correct."))
                 }
+                is CancellationException -> return
                 else -> triggers.emit(Trigger.Error(e))
             }
         }
@@ -384,9 +430,11 @@ class ChatViewModel(
 
     fun refresh(messageId: String) {
         Log.d("ChatViewModel", "REFRESH $messageId")
+        currentSendJob?.cancel()
+        chattingState.tryEmit(ChattingState.Chatting)
         val currentState = state.value
         if (currentState is ChatScreenState.Chatting) {
-            viewModelScope.launch {
+            currentSendJob = viewModelScope.launch {
                 val msg = msgRepository.getMsg(messageId)
                 val deleteMessages = currentState.messages.filter { it.order > (msg?.order ?: 0) }
 
@@ -395,7 +443,7 @@ class ChatViewModel(
                     { _, _ ->
                         aiService.refresh(currentState.chat, messageId, deleteMessages.map { it.id })
                     },
-                    false
+                    false,
                 )
             }
         }
