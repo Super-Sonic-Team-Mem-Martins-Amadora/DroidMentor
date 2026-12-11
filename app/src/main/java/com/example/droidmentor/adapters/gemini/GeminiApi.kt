@@ -87,6 +87,7 @@ private fun HttpResponse.toAiServiceException(body: String): AiServiceException 
         status == HttpStatusCode.Forbidden -> APIKeyNotValidException("API Key is not valid ($status, $body)")
         status == HttpStatusCode.BadRequest && body.contains("API_KEY_INVALID") -> APIKeyNotValidException("API Key is not valid ($status, $body)")
         status == HttpStatusCode.TooManyRequests -> if (isDailyRateLimitExceeded(body)) {
+            println("429 body: $body")
             DailyRateLimitExceededException("Daily Limit exceeded for this model ($status, $body)")
         } else {
             RateLimitExceededException("Rate Limit for this model ($status, $body)")

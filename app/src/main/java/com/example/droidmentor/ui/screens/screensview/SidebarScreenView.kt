@@ -121,6 +121,7 @@ fun SidebarScreenView(
             )
             Text(
                 "Recent Chats",
+                color = MaterialTheme.colorScheme.onPrimary,
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.fillMaxWidth()
             )

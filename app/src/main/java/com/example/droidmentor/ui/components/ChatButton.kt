@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.droidmentor.R
@@ -51,7 +52,7 @@ fun ChatButton(
             days < 2 -> "Yesterday"
             months < 1 -> "$days days ago"
             years < 1 -> "$months moths ago"
-            else -> lastDateModified.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+            else -> lastDateModified.format(DateTimeFormatter.ofPattern("dd/MM/yyyy hh:mm:ss"))
         }
     }
 
@@ -75,7 +76,9 @@ fun ChatButton(
                 Text(
                     text = chatTitle,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onPrimary
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
                 if (lastDateModified != null) {
                     Text(
