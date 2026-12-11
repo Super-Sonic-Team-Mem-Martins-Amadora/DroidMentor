@@ -12,26 +12,16 @@ private data class GeminiDailyRateError(
 
 @Serializable
 private data class GeminiError(
-    val details: List<GeminiDetail> = emptyList()
+    val message: String? = null
 )
 
-@Serializable
-private data class GeminiDetail(
-    val violations: List<GeminiQuotas> = emptyList()
-)
-
-@Serializable
-private data class GeminiQuotas(
-    val quotaId: String? = null
-)
 
 private val jsonDecode = Json { ignoreUnknownKeys = true}
 
 // Function to check if it's a daily rate Limit for that model
 fun isDailyRateLimitExceeded(body: String): Boolean =
     try {
-        jsonDecode.decodeFromString<GeminiDailyRateError>(body).error?.details.orEmpty()
-            .any { detail -> detail.violations.any { it.quotaId?.contains("PerDay") == true  } }
+        jsonDecode.decodeFromString<GeminiDailyRateError>(body).error?.message?.contains("per day") ?: false
     } catch (_: SerializationException){
         false
     }

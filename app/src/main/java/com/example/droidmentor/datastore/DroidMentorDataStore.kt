@@ -84,7 +84,7 @@ class DroidMentorDataStore(
     override suspend fun saveModelLimit(limit: Pair<String, Instant>) =
         edit(errorMessage = "Failed to save API Key") { preferences ->
             val current = preferences[MODELIMIT]
-                ?.let { runCatching { Json.decodeFromString<Map<String, Long>>(it) }.getOrNull() }
+                ?.let { runCatching { Json.decodeFromString<Map<String, Instant>>(it) }.getOrNull() }
                 .orEmpty()
 
             preferences[MODELIMIT] = Json.encodeToString(current + limit)
