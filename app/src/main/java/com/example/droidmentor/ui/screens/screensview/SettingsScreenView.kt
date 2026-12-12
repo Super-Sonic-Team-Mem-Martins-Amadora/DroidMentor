@@ -1,7 +1,6 @@
 package com.example.droidmentor.ui.screens.screensview
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -41,7 +40,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.droidmentor.R
 import com.example.droidmentor.core.repositoriesinterfaces.TextSize
-import com.example.droidmentor.ui.components.AboutCredits
+import com.example.droidmentor.ui.components.BigButtonIcon
 import com.example.droidmentor.ui.components.Dialog
 import com.example.droidmentor.ui.components.DroidButton
 import com.example.droidmentor.ui.components.DroidIcon
@@ -175,7 +174,7 @@ fun SettingsScreenView(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             settingsOptions.forEach {
-                AboutCredits(
+                BigButtonIcon(
                     label = it.label,
                     onClick = it.onClick,
                     modifier = Modifier.fillMaxWidth(),
@@ -272,6 +271,7 @@ private fun ApiKeyContent(
     var input by remember { mutableStateOf("") }
     val isLoading = state is SettingsState.Loading
     val isError = state is SettingsState.SaveError
+    val uriHandler = LocalUriHandler.current
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -315,6 +315,16 @@ private fun ApiKeyContent(
                 modifier = Modifier.fillMaxWidth()
             )
         }
+
+
+        DroidButton(
+            label = "Get an API Key",
+            onClick = {
+                uriHandler.openUri("https://aistudio.google.com/docs/api-key")
+            },
+            enabled = true,
+            modifier = Modifier.fillMaxWidth()
+        )
 
         DroidButton(
             label = "Send",

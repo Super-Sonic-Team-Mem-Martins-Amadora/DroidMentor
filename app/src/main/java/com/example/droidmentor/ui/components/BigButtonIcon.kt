@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun AboutCredits(
+fun BigButtonIcon(
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -83,21 +83,21 @@ fun AboutCredits(
 
 @Preview(showBackground = true)
 @Composable
-fun AboutCreditsPreviewIcons() {
+fun BigButtonIconPreviewIcons() {
     PreviewBox(dark = false) {
         Column(
             modifier = Modifier.padding(10.dp, 0.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ){
             // Without icon
-            AboutCredits(
+            BigButtonIcon(
                 label = "No icon",
                 onClick = {},
                 modifier = Modifier.fillMaxWidth()
             )
 
             // With icon
-            AboutCredits(
+            BigButtonIcon(
                 label = "Icon",
                 onClick = {},
                 modifier = Modifier.fillMaxWidth(),
@@ -122,14 +122,14 @@ fun AboutCreditsPreviewIcons() {
 
 @Preview(showBackground = true)
 @Composable
-fun AboutCreditsPreviewTest() {
+fun BigButtonIconPreviewTest() {
     PreviewBox(dark = true) {
         Column(
             modifier = Modifier.padding(10.dp, 0.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ){
             // With icon
-            AboutCredits(
+            BigButtonIcon(
                 label = "Icon",
                 onClick = {},
                 modifier = Modifier.fillMaxWidth(),

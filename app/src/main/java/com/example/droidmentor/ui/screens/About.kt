@@ -25,7 +25,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.droidmentor.R
-import com.example.droidmentor.ui.components.AboutCredits
+import com.example.droidmentor.ui.components.BigButtonIcon
 import com.example.droidmentor.ui.components.DroidIcon
 import com.example.droidmentor.ui.components.Header
 import com.example.droidmentor.ui.components.IconButton
@@ -122,7 +122,7 @@ fun About(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                AboutCredits(
+                BigButtonIcon(
                     label = "DroidMentor $version",
                     onClick = { uriHandler.openUri("https://github.com/Super-Sonic-Team-Mem-Martins-Amadora/DroidMentor") },
                     modifier = Modifier.fillMaxWidth(),
@@ -154,7 +154,7 @@ fun About(
                 )
 
                 contributors.forEach { person ->
-                    AboutCredits(
+                    BigButtonIcon(
                         label = person.name,
                         onClick = { uriHandler.openUri(person.githubUrl) },
                         modifier = Modifier.fillMaxWidth(),
