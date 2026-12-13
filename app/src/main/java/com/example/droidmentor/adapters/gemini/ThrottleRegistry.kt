@@ -23,7 +23,6 @@ val rpmByModel = mapOf(
     "gemini-3.6-flash" to 5,
     "gemini-3.5-flash-lite" to 15,
     "gemini-3.1-flash-lite" to 15,
-    "gemini-3-flash-preview" to 5
 )
 
 // Default is 5 because is the lowest registration
